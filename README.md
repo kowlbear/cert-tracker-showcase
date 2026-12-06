@@ -132,11 +132,15 @@ sequenceDiagram
 
 ## 로컬 실행 (공개판)
 
-필요한 것: Docker(Compose v2). 하이브리드 검색과 임베딩까지 쓰려면 호스트에 [Ollama](https://ollama.com)와 `bge-m3` 모델이 필요하다.
+필요한 것: Docker(Compose v2), 호스트에 설치한 [Ollama](https://ollama.com)와 `bge-m3` 모델. 요구사항 검색은 질의를 임베딩하므로 Ollama가 필요하다(없으면 검색 API가 503을 돌려준다. 코드 기준이며 실행으로는 확인하지 않음). 임베딩을 적재하기 전에는 검색 결과가 키워드 순위로만 나온다.
 
 ```bash
-cp .env.example .env              # 값은 직접 채운다(.env는 커밋하지 않는다)
+cp .env.example .env              # 로컬 실행은 예시 값 그대로 쓸 수 있다(.env는 커밋하지 않는다)
+# .env: OLLAMA_BASE_URL=http://host.docker.internal:11434  (호스트 Ollama)
+ollama pull bge-m3
 docker compose up -d --build      # db · migrate(스키마+데모 시드) · blob · mail · ai-gateway · api · web
+# 벡터 검색을 쓰려면 임베딩을 한 번 적재한다(요구사항 101건 + 데모 회사 증적 10건)
+docker compose exec api python -m app.cli.embed_ingest --org 00000000-0000-0000-0000-00000000d001
 ```
 
 접속: 웹 http://localhost:5173 · API http://localhost:8000/healthz · 메일 http://localhost:8025
@@ -154,7 +158,7 @@ docker compose up -d --build      # db · migrate(스키마+데모 시드) · bl
 
 - 코파일럿 패널은 데모 응답만 낸다(현황 요약 + 목표 근거 칩). 질문에 맞춘 답변·해설·작업 제안은 나오지 않는다.
 - 요구사항 카탈로그(`seed/*.csv`)는 표준별 처음 5행에만 자체 작성 요약·증적 가이드가 있고, 나머지는 비워 두었다.
-- 공개판에서 `docker compose` 실행은 확인하지 않았다(아래 [공개판 점검](#공개판-점검)).
+- 실행 확인 결과는 아래 [공개판 점검](#공개판-점검)에 있다.
 
 ## 공개 범위
 
@@ -172,7 +176,8 @@ docker compose up -d --build      # db · migrate(스키마+데모 시드) · bl
 ## 공개판 점검
 
 - 비밀값 점검: 원본의 전체 이력과 공개판 파일을 정규식으로 검사했다. 실제 키·토큰·웹훅·비밀번호는 없다. 남은 값은 Azurite 공식 개발 키, `pw` 같은 로컬 자리표시자, `.env.example`의 `change-me` 값뿐이다.
-- 확인하지 않은 것: 공개판에서 `docker compose up`, `pytest`, `npm test` 실행. Python 문법 컴파일과 내부 import 정적 검사만 했다.
+- 실행 확인(2026-12-06, Windows 11 + Docker Desktop, 호스트 Ollama): `docker compose up -d --build`로 서비스 7개가 모두 떴다(migrate는 정상 종료). 마이그레이션 0001~0005와 데모 시드가 적재됐다. 진척 뷰는 T-IS2000-SL2 20.8%·갭 42, T-OTHER 0.0%·갭 54, T-SDLA 38.3%·갭 29다. dev-login → 대시보드 → 코파일럿 데모 응답(스트리밍, 근거 칩 2개, 칩 클릭 이동) → 카탈로그 검색 → 요구사항 상세가 동작했다. 타사 계정의 데모 응답에는 자기 목표만 나온다(회사 격리). 임베딩 적재 뒤 검색 결과에 벡터 순위가 붙는다.
+- 확인하지 않은 것: 공개판에서 `pytest`, `npm test`, Playwright 인수 테스트, 증적 업로드·승인 흐름, 메일 초대.
 
 ## 알려진 제약
 
