@@ -1,0 +1,78 @@
+#cloud-config
+# 데모 프로필 Ollama CPU VM 부트스트랩 (Bicep이 __토큰__ 을 채운다). 비밀 없음, GPU 드라이버 없음.
+# 흐름: 패키지(zstd: Ollama 설치 스크립트가 필요) -> Ollama 설치 -> systemd 환경(0.0.0.0:11434, KEEP_ALIVE) -> 모델 pull(재시도).
+# 데모 프로필 차이: 버전·모델 다이제스트 고정 없음(표준 설계는 고정). 모델은 ai-gateway/litellm.local.yaml 과 같아야 한다.
+# 로그: /var/log/ollama-bootstrap.log, 완료 표시: /var/lib/ollama-bootstrap.done
+package_update: true
+packages:
+  - curl
+  - zstd
+write_files:
+  - path: /etc/ollama-models.txt
+    permissions: '0644'
+    content: |
+      __MODEL_LINES__
+  - path: /usr/local/sbin/ollama-bootstrap.sh
+    permissions: '0750'
+    content: |
+      #!/bin/bash
+      set -uo pipefail
+      exec >>/var/log/ollama-bootstrap.log 2>&1
+      [ -f /var/lib/ollama-bootstrap.done ] && exit 0
+      echo "[$(date -u +%FT%TZ)] bootstrap start"
+
+      # 1) Ollama 설치 (송신 필요: NAT). 실패 시 재시도
+      if ! command -v ollama >/dev/null; then
+        for i in 1 2 3 4 5; do
+          if curl -fsSL https://ollama.com/install.sh | __VERSION_ENV__ sh; then break; fi
+          echo "install retry $i"; sleep 20
+        done
+      fi
+      command -v ollama >/dev/null || { echo "Ollama 설치 실패"; exit 1; }
+
+      # 2) 서비스 환경: VNet 안에서만 닿는다(NSG 가 11434 를 Container Apps 서브넷으로 제한)
+      mkdir -p /etc/systemd/system/ollama.service.d
+      cat >/etc/systemd/system/ollama.service.d/override.conf <<'EOT'
+      [Service]
+      Environment="OLLAMA_HOST=0.0.0.0:11434"
+      Environment="OLLAMA_KEEP_ALIVE=__KEEP_ALIVE__"
+      Environment="OLLAMA_MAX_LOADED_MODELS=2"
+      EOT
+      systemctl daemon-reload
+      systemctl enable ollama
+      systemctl restart ollama
+      for i in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/version >/dev/null && break; sleep 2; done
+
+      # 3) 모델 pull (재시도)
+      while read -r name; do
+        [ -z "${name}" ] && continue
+        ok=0
+        for i in 1 2 3 4 5; do
+          if HOME=/root ollama pull "${name}"; then ok=1; break; fi
+          echo "pull retry ${name} $i"; sleep 20
+        done
+        [ "${ok}" = 1 ] || { echo "pull 실패: ${name}"; exit 1; }
+        echo "ok ${name}"
+      done </etc/ollama-models.txt
+      ollama list
+
+      touch /var/lib/ollama-bootstrap.done
+      echo "[$(date -u +%FT%TZ)] bootstrap done"
+  - path: /etc/systemd/system/ollama-bootstrap.service
+    permissions: '0644'
+    content: |
+      [Unit]
+      Description=Ollama bootstrap (install, model pull)
+      After=network-online.target
+      Wants=network-online.target
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      TimeoutStartSec=0
+      ExecStart=/usr/local/sbin/ollama-bootstrap.sh
+      [Install]
+      WantedBy=multi-user.target
+runcmd:
+  - systemctl daemon-reload
+  - systemctl enable ollama-bootstrap.service
+  - systemctl start ollama-bootstrap.service --no-block

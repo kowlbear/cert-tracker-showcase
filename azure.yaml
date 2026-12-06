@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+# 미검증: 작성 PC에 azd 가 없어 실행해 보지 않았다(infra/README.md 4장).
+name: cert-tracker
+metadata:
+  template: cert-tracker-infra@0.1.0
+infra:
+  provider: bicep
+  path: infra
+  module: main
+services:
+  web:
+    project: ./web
+    language: ts
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+      remoteBuild: true
+  api:
+    # api/Dockerfile 은 이름 있는 추가 컨텍스트(agent)가 필요해 azd 의 단일 컨텍스트 빌드로는 안 될 수 있다.
+    # 이미지 빌드·배포는 B2(GitHub Actions + ACR)가 정본이고, azd 는 provision 용으로 쓴다.
+    project: ./api
+    language: python
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+      remoteBuild: true

@@ -1,0 +1,48 @@
+code,parent_code,group_code,group_name_ko,title_en,title_ko,level_type,component_scope,sort_order,summary_ko,evidence_guide_ko,verified
+SM-1,,SM,보안 관리,Development process,개발 프로세스,ML,all,1,보안 활동이 포함된 제품 개발 프로세스를 문서화하고 실제로 따른다.,"보안 개발 절차서, 프로세스 적용 기록(프로젝트별 체크리스트)",false
+SM-2,,SM,보안 관리,Identification of responsibilities,책임 식별,ML,all,2,보안 활동별 역할과 책임자를 정한다.,"RACI 표, 조직도, 역할 정의서",false
+SM-3,,SM,보안 관리,Identification of applicability,적용 범위 식별,ML,all,3,어떤 제품·프로젝트에 보안 프로세스를 적용하는지 정한다.,"적용 대상 제품 목록, 적용 판단 기록",false
+SM-4,,SM,보안 관리,Security expertise,보안 전문성,ML,all,4,보안 활동 담당자가 필요한 역량을 갖추고 교육받는다.,"교육 계획·이수 기록, 역량 매트릭스",false
+SM-5,,SM,보안 관리,Process scoping,프로세스 범위 설정,ML,all,5,제품별로 필요한 보안 활동을 선택하고 근거를 남긴다.,"제품별 보안 활동 계획, 테일러링 기록",false
+SM-6,,SM,보안 관리,File integrity,파일 무결성,ML,all,6,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SM-7,,SM,보안 관리,Development environment security,개발 환경 보안,ML,all,7,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SM-8,,SM,보안 관리,Controls for private keys,개인 키 통제,ML,all,8,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SM-9,,SM,보안 관리,Security requirements for externally provided components,외부 제공 구성요소 보안 요구사항,ML,all,9,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SM-10,,SM,보안 관리,Custom developed components from third-party suppliers,외주 개발 구성요소,ML,all,10,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SM-11,,SM,보안 관리,Assessing and addressing security-related issues,보안 이슈 평가·조치,ML,all,11,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SM-12,,SM,보안 관리,Process verification,프로세스 검증,ML,all,12,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SM-13,,SM,보안 관리,Continuous improvement,지속적 개선,ML,all,13,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SR-1,,SR,보안 요구사항 명세,Product security context,제품 보안 맥락,ML,all,14,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SR-2,,SR,보안 요구사항 명세,Threat model,위협 모델,ML,all,15,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SR-3,,SR,보안 요구사항 명세,Product security requirements,제품 보안 요구사항,ML,all,16,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SR-4,,SR,보안 요구사항 명세,Product security requirements content,보안 요구사항 내용,ML,all,17,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SR-5,,SR,보안 요구사항 명세,Security requirements review,보안 요구사항 검토,ML,all,18,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SD-1,,SD,보안 설계,Secure design principles,보안 설계 원칙,ML,all,19,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SD-2,,SD,보안 설계,Defense in depth design,심층 방어 설계,ML,all,20,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SD-3,,SD,보안 설계,Security design review,보안 설계 검토,ML,all,21,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SD-4,,SD,보안 설계,Secure design best practices,보안 설계 모범 사례,ML,all,22,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SI-1,,SI,보안 구현,Security implementation review,보안 구현 검토,ML,all,23,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SI-2,,SI,보안 구현,Secure coding standards,보안 코딩 표준,ML,all,24,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SVV-1,,SVV,보안 검증·확인 테스트,Security requirements testing,보안 요구사항 테스트,ML,all,25,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SVV-2,,SVV,보안 검증·확인 테스트,Threat mitigation testing,위협 완화 테스트,ML,all,26,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SVV-3,,SVV,보안 검증·확인 테스트,Vulnerability testing,취약점 테스트,ML,all,27,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SVV-4,,SVV,보안 검증·확인 테스트,Penetration testing,침투 테스트,ML,all,28,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SVV-5,,SVV,보안 검증·확인 테스트,Independence of testers,테스터 독립성,ML,all,29,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+DM-1,,DM,보안 이슈 관리,Receiving notifications of security-related issues,보안 이슈 접수,ML,all,30,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+DM-2,,DM,보안 이슈 관리,Reviewing security-related issues,보안 이슈 검토,ML,all,31,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+DM-3,,DM,보안 이슈 관리,Assessing security-related issues,보안 이슈 평가,ML,all,32,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+DM-4,,DM,보안 이슈 관리,Addressing security-related issues,보안 이슈 조치,ML,all,33,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+DM-5,,DM,보안 이슈 관리,Disclosing security-related issues,보안 이슈 공개,ML,all,34,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+DM-6,,DM,보안 이슈 관리,Periodic review of security defect management practice,결함 관리 주기적 검토,ML,all,35,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SUM-1,,SUM,보안 업데이트 관리,Security update qualification,보안 업데이트 검증,ML,all,36,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SUM-2,,SUM,보안 업데이트 관리,Security update documentation,보안 업데이트 문서화,ML,all,37,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SUM-3,,SUM,보안 업데이트 관리,Dependent component or operating system security update documentation,의존 구성요소 업데이트 문서화,ML,all,38,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SUM-4,,SUM,보안 업데이트 관리,Security update delivery,보안 업데이트 배포,ML,all,39,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SUM-5,,SUM,보안 업데이트 관리,Timely delivery of security patches,보안 패치 적시 제공,ML,all,40,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SG-1,,SG,보안 가이드라인,Product defense in depth,제품 심층 방어 안내,ML,all,41,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SG-2,,SG,보안 가이드라인,Defense in depth measures expected in the environment,환경에 기대하는 방어 조치,ML,all,42,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SG-3,,SG,보안 가이드라인,Security hardening guidelines,보안 하드닝 가이드,ML,all,43,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SG-4,,SG,보안 가이드라인,Secure disposal guidelines,안전한 폐기 가이드,ML,all,44,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SG-5,,SG,보안 가이드라인,Secure operation guidelines,안전한 운영 가이드,ML,all,45,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SG-6,,SG,보안 가이드라인,Account management guidelines,계정 관리 가이드,ML,all,46,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+SG-7,,SG,보안 가이드라인,Documentation review,문서 검토,ML,all,47,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false

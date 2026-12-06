@@ -1,0 +1,125 @@
+# 로컬 실행 구성 (Phase 1 초안) — `docker compose up --build`
+# Azure에서는 같은 web·api·ai-gateway 이미지를 Container Apps(Korea Central)로, Ollama는 같은 VNet의 GPU VM으로 배포한다.
+# 모델 호출 경로: api → ai-gateway(LiteLLM, 별칭) → Ollama  (리테일 챗봇 ADR-001 패턴)
+# NVIDIA GPU 리눅스: docker compose --profile ollama up --build
+# GPU 없는 Mac 등: 호스트에 Ollama 설치, .env의 OLLAMA_BASE_URL=http://host.docker.internal:11434, 프로필 없이 실행
+name: cert-tracker
+
+services:
+  db:
+    image: pgvector/pgvector:pg16      # 하이브리드 검색용 pgvector 포함
+    environment:
+      POSTGRES_USER: migrator
+      POSTGRES_PASSWORD: migrator-local-only
+      POSTGRES_DB: tracker
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U migrator -d tracker"]
+      interval: 5s
+      retries: 10
+
+  migrate:
+    # alembic upgrade head(migrator 계정) -> 시드가 없으면 psql로 시드 -> litellm DB가 없으면 생성. 재실행 안전.
+    # alembic과 psql이 모두 필요해 api Dockerfile의 migrate 타깃(api 이미지 + postgresql-client)을 쓴다.
+    build:
+      context: ./api
+      target: migrate
+    depends_on:
+      db: { condition: service_healthy }
+    working_dir: /app
+    volumes:
+      - ./:/kit:ro                 # db/*.sql, seed/*.csv (\copy가 상대 경로로 읽음)
+    environment:
+      PGHOST: db
+      PGUSER: migrator
+      PGPASSWORD: migrator-local-only
+      PGDATABASE: tracker
+      DB_SQL_DIR: /kit/db           # 첫 리비전이 읽는 schema.sql·schema_search.sql 위치
+      SEED_PILOT: ${SEED_PILOT:-false}   # true면 파일럿 목업(산업용 L2 스위치)도 적재
+    command: ["sh", "-c", "alembic upgrade head && sh /kit/db/seed.sh all"]
+    restart: "no"
+
+  blob:
+    image: mcr.microsoft.com/azure-storage/azurite
+    command: azurite-blob --blobHost 0.0.0.0 --skipApiVersionCheck
+    ports: ["10000:10000"]
+
+  mail:
+    image: axllent/mailpit
+    ports: ["8025:8025", "1025:1025"]
+
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama
+    ports: ["11434:11434"]
+    volumes:
+      - ollama:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  ollama-pull:
+    # 별칭이 가리키는 모델을 한 번 내려받는다 (litellm.config.yaml과 맞출 것)
+    profiles: ["ollama"]
+    image: ollama/ollama
+    depends_on: [ollama]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["sh", "-c", "sleep 3 && ollama pull qwen2.5:14b && ollama pull qwen2.5:3b && ollama pull bge-m3"]
+    restart: "no"
+
+  ai-gateway:
+    # 모델 관문: 별칭(chat-small·chat-large·embed), 폴백, 재시도, 사용량 로그. 외부에 포트를 열지 않는다.
+    image: ghcr.io/berriai/litellm:v1.108.8-lts     # 리테일 챗봇과 같은 태그로 시작, 착수 시 최신 LTS 확인
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    env_file: .env
+    environment:
+      LITELLM_DATABASE_URL: postgresql://migrator:migrator-local-only@db:5432/litellm
+    volumes:
+      - ./ai-gateway/${LITELLM_CONFIG:-litellm.local.yaml}:/app/config.yaml:ro   # 기본 로컬 라이트, GPU는 litellm.config.yaml
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    expose: ["4000"]
+
+  api:
+    build:
+      context: ./api
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      blob: { condition: service_started }
+      ai-gateway: { condition: service_started }
+    env_file: .env
+    environment:
+      APP_ENV: local
+      DATABASE_URL: postgresql+psycopg://app_user:change-me-local-only@db:5432/tracker
+      BLOB_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://blob:10000/devstoreaccount1;
+      AUTH_MODE: dev            # dev: 개발용 로그인 / entra: Entra External ID
+      AI_GATEWAY_URL: http://ai-gateway:4000/v1   # OpenAI 호환. api는 별칭만 안다
+      # AI_GATEWAY_KEY(가상 키)는 .env
+      MAIL_MODE: smtp           # smtp(Mailpit) / acs(Communication Services)
+      SMTP_HOST: mail
+      SMTP_PORT: "1025"
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build: ./web
+    depends_on:
+      api: { condition: service_healthy }
+    environment:
+      API_BASE_URL: http://api:8000   # 컨테이너 안에서 닿는 주소. nginx가 /api를 이쪽으로 프록시
+    ports: ["5173:80"]
+
+volumes:
+  pgdata:
+  ollama:

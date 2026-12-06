@@ -1,0 +1,7 @@
+# 로컬 compose 의 ai-gateway 를 평가 VM 의 Ollama(SSH 터널, 호스트 11435)에 붙이는 덮어쓰기.
+# 사용: LITELLM_CONFIG=litellm.config.yaml docker compose -f docker-compose.yml -f infra/eval-vm/compose.remote-gpu.yml up -d ai-gateway
+# 되돌리기: docker compose up -d ai-gateway
+services:
+  ai-gateway:
+    environment:
+      OLLAMA_BASE_URL: http://host.docker.internal:11435

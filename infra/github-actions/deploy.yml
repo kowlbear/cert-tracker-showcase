@@ -1,0 +1,260 @@
+# 배포 파이프라인(B2). Azure Korea Central(표준 인프라 infra/). 아직 Azure 환경이 없으므로 한 번도 실행하지 않았다(미검증).
+# - 수동 실행(workflow_dispatch): 항상 동작. 환경 이름은 GitHub 환경(environment) 이름이며 federated credential 의 subject 와 맞아야 한다.
+# - main 병합(push): 저장소 변수 AUTO_DEPLOY 가 'true' 일 때만 배포한다. 기본(미설정)은 아무것도 하지 않는다.
+# - Azure 로그인은 OIDC(비밀번호·클라이언트 시크릿 없음). 필요한 설정은 infra/DEPLOY.md 의 "사람이 할 일".
+# 순서: build(이미지→ACR) -> migrate(Job) -> deploy(api·web 리비전 + HTTP 스모크 + 실패 시 이전 이미지로 복구)
+#       -> verify(별칭 3종·DB 수치 Job) -> embed(선택 Job)
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "GitHub 환경 이름(federated credential 과 같아야 함)"
+        type: choice
+        options: [dev]
+        default: dev
+      image_tag:
+        description: "이미지 태그(비우면 커밋 SHA). 이미 ACR 에 있는 태그를 쓰면 빌드를 건너뛴다"
+        type: string
+        default: ""
+      skip_build:
+        description: "빌드 건너뛰기(image_tag 로 이미 올린 이미지를 배포)"
+        type: boolean
+        default: false
+      run_migrate:
+        description: "마이그레이션 Job 실행"
+        type: boolean
+        default: true
+      build_eval:
+        description: "평가 이미지(cert-tracker/api-eval: api 이미지 + 평가 세트)도 빌드·push. 평가 세트는 운영 api 이미지에 넣지 않는다"
+        type: boolean
+        default: true
+      run_embed:
+        description: "임베딩 적재 Job 실행(Ollama VM 이 떠 있고 B3 의 DB 연결이 있어야 함)"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+
+# 기본 권한은 읽기만. OIDC(id-token) 는 Azure 에 로그인하는 잡에만 준다
+permissions:
+  contents: read
+
+# 같은 환경에는 한 번에 하나만. 진행 중인 배포를 취소하지 않는다(중간 취소는 리비전·마이그레이션을 어중간하게 남긴다)
+# 아무것도 배포하지 않는 실행(AUTO_DEPLOY 가 꺼진 main push)은 실행마다 고유한 그룹으로 빼서,
+# 대기 중인 수동 deploy·rollback 을 밀어내지 못하게 한다.
+concurrency:
+  group: ${{ (github.event_name == 'push' && vars.AUTO_DEPLOY != 'true') && format('noop-{0}', github.run_id) || format('deploy-{0}', inputs.environment || 'dev') }}
+  cancel-in-progress: false
+
+env:
+  ENVIRONMENT: ${{ inputs.environment || 'dev' }}
+  AZURE_CORE_OUTPUT: none
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.g.outputs.enabled }}
+      tag: ${{ steps.g.outputs.tag }}
+    steps:
+      - id: g
+        env:
+          EVENT: ${{ github.event_name }}
+          AUTO: ${{ vars.AUTO_DEPLOY }}
+          INPUT_TAG: ${{ inputs.image_tag }}
+        run: |
+          # 태그 검증을 먼저(실패하면 enabled·tag 출력 없이 gate 가 실패한다)
+          tag="${INPUT_TAG:-$GITHUB_SHA}"
+          # 태그는 소문자·숫자·점·밑줄·하이픈만(명령 삽입 방지)
+          case "$tag" in *[!A-Za-z0-9._-]*|"") echo "::error::허용되지 않는 이미지 태그" >&2; exit 1 ;; esac
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT" = "push" ] && [ "$AUTO" != "true" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "main 병합 자동 배포는 꺼져 있다(변수 AUTO_DEPLOY != true). 수동 실행만 배포한다." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: gate
+    if: needs.gate.outputs.enabled == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.skip_build)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # OIDC 로그인
+    environment: ${{ inputs.environment || 'dev' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (v4.4.0)
+      - name: 시크릿 스캔(배포 전 마지막 확인)
+        run: python .claude/hooks/pre_commit_secret_scan.py --all
+      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: ACR 로그인
+        run: az acr login --name "${{ vars.AZURE_ACR_NAME }}"
+      - name: 이미지 빌드·push (api·migrate·web)
+        env:
+          SERVER: ${{ vars.AZURE_ACR_NAME }}.azurecr.io
+          TAG: ${{ needs.gate.outputs.tag }}
+          # 수동 실행은 입력(기본 true), push 는 true
+          BUILD_EVAL: ${{ github.event_name != 'workflow_dispatch' || inputs.build_eval }}
+        run: |
+          set -euo pipefail
+          # api: 이름 있는 추가 컨텍스트 agent 가 필요하다(az acr build 로는 불가 -> docker build --build-context)
+          docker build --target api --build-context agent=./agent -t "$SERVER/cert-tracker/api:$TAG" api
+          docker push "$SERVER/cert-tracker/api:$TAG"
+          # 평가 이미지: api/Dockerfile 의 eval 단계(운영 api 이미지와 같은 커밋·같은 태그). 평가 세트·명세·게이트웨이 설정을 추가 컨텍스트로 받는다
+          if [ "$BUILD_EVAL" = "true" ]; then
+            docker build --target eval --build-context agent=./agent --build-context gateway=./ai-gateway -t "$SERVER/cert-tracker/api-eval:$TAG" api
+            docker push "$SERVER/cert-tracker/api-eval:$TAG"
+          fi
+          # migrate: api/Dockerfile 의 migrate 타깃 위에 db/·seed/ 를 얹은 이미지
+          docker build --target migrate -t cert-migrate-base api
+          ctx="$(mktemp -d)"
+          cp -r db seed "$ctx/"; cp infra/jobs/migrate.Dockerfile "$ctx/Dockerfile"
+          docker build --build-arg BASE=cert-migrate-base -t "$SERVER/cert-tracker/migrate:$TAG" "$ctx"
+          docker push "$SERVER/cert-tracker/migrate:$TAG"
+          docker build -t "$SERVER/cert-tracker/web:$TAG" web
+          docker push "$SERVER/cert-tracker/web:$TAG"
+
+  migrate:
+    needs: [gate, build]
+    # build 가 의도적으로 건너뛰어져도(skip_build) 이어서 진행한다. gate·build 가 success 가 아니면 진행하지 않는다
+    if: always() && needs.gate.result == 'success' && needs.gate.outputs.enabled == 'true' && (needs.build.result == 'success' || needs.build.result == 'skipped') && (github.event_name == 'push' || inputs.run_migrate)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # OIDC 로그인
+    environment: ${{ inputs.environment || 'dev' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (v4.4.0)
+      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: 마이그레이션 Job (마이그레이션 ID, alembic -> 시드)
+        run: |
+          az extension add -n containerapp -y --only-show-errors
+          bash infra/scripts/run_job.sh "${{ vars.AZURE_RESOURCE_GROUP }}" job-migrate \
+            "${{ vars.AZURE_ACR_NAME }}.azurecr.io/cert-tracker/migrate:${{ needs.gate.outputs.tag }}" 1800
+
+  deploy:
+    needs: [gate, build, migrate]
+    if: always() && needs.gate.result == 'success' && needs.gate.outputs.enabled == 'true' && (needs.build.result == 'success' || needs.build.result == 'skipped') && (needs.migrate.result == 'success' || needs.migrate.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # OIDC 로그인
+    environment: ${{ inputs.environment || 'dev' }}
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      SERVER: ${{ vars.AZURE_ACR_NAME }}.azurecr.io
+      TAG: ${{ needs.gate.outputs.tag }}
+    outputs:
+      api_url: ${{ steps.urls.outputs.api }}
+      web_url: ${{ steps.urls.outputs.web }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (v4.4.0)
+      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: az extension add -n containerapp -y --only-show-errors
+      - name: 현재 이미지 기록(실패 시 복구 기준)
+        id: prev
+        run: |
+          for app in api web; do
+            img="$(az containerapp show -g "$RG" -n "$app" --query "properties.template.containers[0].image" -o tsv)"
+            echo "$app=$img" >> "$GITHUB_OUTPUT"
+            echo "이전 $app 이미지: $img" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: 새 리비전 배포 (api -> web)
+        run: |
+          set -euo pipefail
+          suffix="gh${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          for app in api web; do
+            az containerapp update -g "$RG" -n "$app" --image "$SERVER/cert-tracker/$app:$TAG" --revision-suffix "$suffix" --only-show-errors -o none
+            rev="$app--$suffix"
+            for i in $(seq 1 30); do   # 최대 약 5분: 새 리비전이 Running 이 될 때까지
+              st="$(az containerapp revision show -g "$RG" -n "$app" --revision "$rev" --query "properties.runningState" -o tsv 2>/dev/null || echo Unknown)"
+              case "$st" in Running*) break ;; *Failed*) echo "::error::$app 리비전 $rev: $st" >&2; exit 1 ;; esac
+              sleep 10
+            done
+            echo "$app 리비전 $rev 상태: $st"
+            case "$st" in Running*) ;; *) echo "::error::$app 리비전 $rev 가 Running 이 되지 않았다($st)" >&2; exit 1 ;; esac
+          done
+      - name: URL 조회
+        id: urls
+        run: |
+          echo "api=https://$(az containerapp show -g "$RG" -n api --query properties.configuration.ingress.fqdn -o tsv)" >> "$GITHUB_OUTPUT"
+          echo "web=https://$(az containerapp show -g "$RG" -n web --query properties.configuration.ingress.fqdn -o tsv)" >> "$GITHUB_OUTPUT"
+      - name: 스모크 - HTTP (/healthz, web /)
+        run: bash infra/scripts/smoke_http.sh "${{ steps.urls.outputs.api }}" "${{ steps.urls.outputs.web }}"
+      - name: 실패 시 이전 이미지로 복구
+        # Single 리비전 모드라 이전 이미지를 새 리비전으로 다시 배포한다. DB 마이그레이션은 되돌리지 않는다(infra/DEPLOY.md)
+        if: failure() && steps.prev.outcome == 'success'
+        env:
+          PREV_API: ${{ steps.prev.outputs.api }}
+          PREV_WEB: ${{ steps.prev.outputs.web }}
+        run: |
+          set -uo pipefail
+          suffix="gh${GITHUB_RUN_ID}-rb${GITHUB_RUN_ATTEMPT}"
+          for pair in "api=$PREV_API" "web=$PREV_WEB"; do
+            app="${pair%%=*}"; img="${pair#*=}"
+            case "$img" in *quickstart*|"") echo "$app: 이전 이미지가 자리표시/없음 — 복구 생략"; continue ;; esac
+            az containerapp update -g "$RG" -n "$app" --image "$img" --revision-suffix "$suffix" --only-show-errors -o none \
+              && echo "$app 를 $img 로 복구했다" >> "$GITHUB_STEP_SUMMARY" \
+              || echo "::error::$app 복구 실패 — 수동 롤백 워크플로(rollback)를 실행하라"
+          done
+
+  verify:
+    needs: [gate, deploy]
+    if: needs.deploy.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # OIDC 로그인
+    environment: ${{ inputs.environment || 'dev' }}
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      SERVER: ${{ vars.AZURE_ACR_NAME }}.azurecr.io
+      TAG: ${{ needs.gate.outputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (v4.4.0)
+      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: az extension add -n containerapp -y --only-show-errors
+      - name: 스모크 - 게이트웨이 별칭 3종 (chat-small·chat-large·embed)
+        run: bash infra/scripts/run_job.sh "$RG" job-smoke "$SERVER/cert-tracker/api:$TAG" 900
+      - name: 스모크 - DB 수치 (T-IS2000-SL2 20.8/42, T-SDLA 38.3/29)
+        run: bash infra/scripts/run_job.sh "$RG" job-verify "$SERVER/cert-tracker/migrate:$TAG" 300
+
+  embed:
+    needs: [gate, verify]
+    if: github.event_name == 'workflow_dispatch' && inputs.run_embed && needs.verify.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # OIDC 로그인
+    environment: ${{ inputs.environment || 'dev' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (v4.4.0)
+      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: 임베딩 적재 Job (별도 관리 ID, embed 별칭)
+        run: |
+          az extension add -n containerapp -y --only-show-errors
+          bash infra/scripts/run_job.sh "${{ vars.AZURE_RESOURCE_GROUP }}" job-embed \
+            "${{ vars.AZURE_ACR_NAME }}.azurecr.io/cert-tracker/api:${{ needs.gate.outputs.tag }}" 3600

@@ -1,0 +1,18 @@
+.env
+**/.env
+!.env.example
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+coverage/
+CLAUDE.local.md
+# 평가 리포트(evals/reports/)는 포트폴리오 증빙이라 커밋한다
+
+# Claude Code 서브에이전트 워크트리, 검증 산출물
+.claude/worktrees/
+tmp/
+.playwright-mcp/
+deploy/local/bench-result.txt

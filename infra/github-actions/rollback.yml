@@ -1,0 +1,69 @@
+# 수동 롤백. 리비전 이미지를 지정한 태그(또는 전체 이미지)로 되돌린다. 미검증: 실행해 본 적 없다.
+# Single 리비전 모드(infra/modules/apps.bicep)라 "이전 이미지를 새 리비전으로 다시 배포"가 기본이다.
+# DB 마이그레이션은 되돌리지 않는다(앞으로만 가는 마이그레이션 + 호환 유지, infra/DEPLOY.md 4장).
+name: rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "GitHub 환경 이름"
+        type: choice
+        options: [dev]
+        default: dev
+      image_tag:
+        description: "되돌릴 이미지 태그(ACR 에 있는 api·web 태그, 보통 이전 배포의 커밋 SHA)"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+# deploy.yml 과 같은 그룹. 배포하지 않는 push 실행은 deploy.yml 쪽에서 이 그룹을 쓰지 않는다
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # OIDC 로그인
+    environment: ${{ inputs.environment }}
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      SERVER: ${{ vars.AZURE_ACR_NAME }}.azurecr.io
+      TAG: ${{ inputs.image_tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (v4.4.0)
+      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: az extension add -n containerapp -y --only-show-errors
+      - name: 태그 확인
+        run: |
+          case "$TAG" in *[!A-Za-z0-9._-]*|"") echo "::error::허용되지 않는 이미지 태그" >&2; exit 1 ;; esac
+          for app in api web; do
+            az acr repository show -n "${{ vars.AZURE_ACR_NAME }}" --image "cert-tracker/$app:$TAG" --query name -o tsv \
+              || { echo "::error::ACR 에 cert-tracker/$app:$TAG 가 없다" >&2; exit 1; }
+          done
+      - name: 현재 리비전 기록
+        run: |
+          for app in api web; do
+            az containerapp revision list -g "$RG" -n "$app" --query "[?properties.active].{name:name,created:properties.createdTime,traffic:properties.trafficWeight}" -o table >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: api·web 이미지 되돌리기(새 리비전으로 배포)
+        run: |
+          set -euo pipefail
+          suffix="gh${GITHUB_RUN_ID}-rb${GITHUB_RUN_ATTEMPT}"
+          for app in api web; do
+            az containerapp update -g "$RG" -n "$app" --image "$SERVER/cert-tracker/$app:$TAG" --revision-suffix "$suffix" --only-show-errors -o none
+          done
+      - name: 스모크 - HTTP
+        run: |
+          api="https://$(az containerapp show -g "$RG" -n api --query properties.configuration.ingress.fqdn -o tsv)"
+          web="https://$(az containerapp show -g "$RG" -n web --query properties.configuration.ingress.fqdn -o tsv)"
+          bash infra/scripts/smoke_http.sh "$api" "$web"

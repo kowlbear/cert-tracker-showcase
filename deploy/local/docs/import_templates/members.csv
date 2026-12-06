@@ -1,0 +1,3 @@
+email,display_name,org_role,identity_provider
+owner1@example.invalid,홍길동(가상),editor,email_invite
+owner2@example.invalid,김철수(가상),viewer,email_invite

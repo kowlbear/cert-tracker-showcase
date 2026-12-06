@@ -1,0 +1,14 @@
+{
+  "name": "cert-tracker-acceptance",
+  "private": true,
+  "version": "0.1.0",
+  "description": "로컬 데모 인수 테스트(Playwright). web/ 단위 테스트와 분리 — ./lab.sh accept 로만 돈다",
+  "scripts": {
+    "accept": "playwright test --project=ui",
+    "accept:model": "playwright test --project=ui --project=model"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55.1",
+    "@types/node": "^22.0.0"
+  }
+}

@@ -1,0 +1,55 @@
+code,parent_code,group_code,group_name_ko,title_en,title_ko,level_type,component_scope,sort_order,summary_ko,evidence_guide_ko,verified
+CR 1.1,,FR1,식별·인증 제어 (IAC),Human user identification and authentication,사람 사용자 식별·인증,SL,all,1,사람 사용자를 식별하고 인증한다.,"인증 설계서, 로그인 기능 테스트 결과",false
+CR 1.2,,FR1,식별·인증 제어 (IAC),Software process and device identification and authentication,소프트웨어 프로세스·장치 식별·인증,SL,all,2,프로세스와 장치를 식별하고 인증한다.,"장치 인증 설계, 인증서 기반 통신 테스트",false
+CR 1.3,,FR1,식별·인증 제어 (IAC),Account management,계정 관리,SL,all,3,계정 생성·변경·삭제를 관리한다.,계정 관리 기능 명세·테스트 결과,false
+CR 1.4,,FR1,식별·인증 제어 (IAC),Identifier management,식별자 관리,SL,all,4,사용자·장치 식별자를 관리한다.,식별자 관리 설계,false
+CR 1.5,,FR1,식별·인증 제어 (IAC),Authenticator management,인증 수단 관리,SL,all,5,비밀번호·키 등 인증 수단을 관리한다.,초기 비밀번호 변경 강제 등 설계·테스트,false
+CR 1.7,,FR1,식별·인증 제어 (IAC),Strength of password-based authentication,비밀번호 인증 강도,SL,all,6,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 1.8,,FR1,식별·인증 제어 (IAC),Public key infrastructure certificates,PKI 인증서,SL,all,7,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 1.9,,FR1,식별·인증 제어 (IAC),Strength of public key-based authentication,공개키 인증 강도,SL,all,8,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 1.10,,FR1,식별·인증 제어 (IAC),Authenticator feedback,인증 정보 노출 방지,SL,all,9,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 1.11,,FR1,식별·인증 제어 (IAC),Unsuccessful login attempts,로그인 실패 처리,SL,all,10,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 1.12,,FR1,식별·인증 제어 (IAC),System use notification,시스템 사용 고지,SL,all,11,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 1.14,,FR1,식별·인증 제어 (IAC),Strength of symmetric key-based authentication,대칭키 인증 강도,SL,all,12,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+NDR 1.13,,FR1,식별·인증 제어 (IAC),Access via untrusted networks,신뢰할 수 없는 네트워크 접근,SL,NDR,13,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 2.1,,FR2,사용 제어 (UC),Authorization enforcement,권한 집행,SL,all,14,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 2.2,,FR2,사용 제어 (UC),Wireless use control,무선 사용 제어,SL,all,15,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 2.5,,FR2,사용 제어 (UC),Session lock,세션 잠금,SL,all,16,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 2.6,,FR2,사용 제어 (UC),Remote session termination,원격 세션 종료,SL,all,17,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 2.7,,FR2,사용 제어 (UC),Concurrent session control,동시 세션 제어,SL,all,18,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 2.8,,FR2,사용 제어 (UC),Auditable events,감사 이벤트,SL,all,19,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 2.9,,FR2,사용 제어 (UC),Audit storage capacity,감사 저장 용량,SL,all,20,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 2.10,,FR2,사용 제어 (UC),Response to audit processing failures,감사 처리 실패 대응,SL,all,21,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 2.11,,FR2,사용 제어 (UC),Timestamps,타임스탬프,SL,all,22,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 2.12,,FR2,사용 제어 (UC),Non-repudiation,부인 방지,SL,all,23,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+NDR 2.4,,FR2,사용 제어 (UC),Mobile code,모바일 코드,SL,NDR,24,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+NDR 2.13,,FR2,사용 제어 (UC),Use of physical diagnostic and test interfaces,물리 진단·테스트 인터페이스,SL,NDR,25,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 3.1,,FR3,시스템 무결성 (SI),Communication integrity,통신 무결성,SL,all,26,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 3.3,,FR3,시스템 무결성 (SI),Security functionality verification,보안 기능 검증,SL,all,27,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 3.4,,FR3,시스템 무결성 (SI),Software and information integrity,소프트웨어·정보 무결성,SL,all,28,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 3.5,,FR3,시스템 무결성 (SI),Input validation,입력 검증,SL,all,29,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 3.6,,FR3,시스템 무결성 (SI),Deterministic output,결정적 출력,SL,all,30,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 3.7,,FR3,시스템 무결성 (SI),Error handling,오류 처리,SL,all,31,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 3.8,,FR3,시스템 무결성 (SI),Session integrity,세션 무결성,SL,all,32,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 3.9,,FR3,시스템 무결성 (SI),Protection of audit information,감사 정보 보호,SL,all,33,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+NDR 3.2,,FR3,시스템 무결성 (SI),Protection from malicious code,악성 코드 방지,SL,NDR,34,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+NDR 3.10,,FR3,시스템 무결성 (SI),Support for updates,업데이트 지원,SL,NDR,35,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+NDR 3.11,,FR3,시스템 무결성 (SI),Physical tamper resistance and detection,물리적 변조 저항·탐지,SL,NDR,36,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+NDR 3.12,,FR3,시스템 무결성 (SI),Provisioning product supplier roots of trust,공급사 신뢰 루트 제공,SL,NDR,37,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+NDR 3.13,,FR3,시스템 무결성 (SI),Provisioning asset owner roots of trust,자산 소유자 신뢰 루트 제공,SL,NDR,38,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+NDR 3.14,,FR3,시스템 무결성 (SI),Integrity of the boot process,부팅 무결성,SL,NDR,39,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 4.1,,FR4,데이터 기밀성 (DC),Information confidentiality,정보 기밀성,SL,all,40,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 4.2,,FR4,데이터 기밀성 (DC),Information persistence,정보 잔존,SL,all,41,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 4.3,,FR4,데이터 기밀성 (DC),Use of cryptography,암호 사용,SL,all,42,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 5.1,,FR5,데이터 흐름 제한 (RDF),Network segmentation,네트워크 분할,SL,all,43,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+NDR 5.2,,FR5,데이터 흐름 제한 (RDF),Zone boundary protection,구역 경계 보호,SL,NDR,44,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+NDR 5.3,,FR5,데이터 흐름 제한 (RDF),General purpose person-to-person communication restrictions,사람 간 범용 통신 제한,SL,NDR,45,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 6.1,,FR6,이벤트 적시 대응 (TRE),Audit log accessibility,감사 로그 접근성,SL,all,46,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 6.2,,FR6,이벤트 적시 대응 (TRE),Continuous monitoring,지속적 모니터링,SL,all,47,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 7.1,,FR7,자원 가용성 (RA),Denial of service protection,서비스 거부 방지,SL,all,48,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 7.2,,FR7,자원 가용성 (RA),Resource management,자원 관리,SL,all,49,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 7.3,,FR7,자원 가용성 (RA),Control system backup,백업,SL,all,50,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 7.4,,FR7,자원 가용성 (RA),Control system recovery and reconstitution,복구,SL,all,51,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 7.6,,FR7,자원 가용성 (RA),Network and security configuration settings,네트워크·보안 설정,SL,all,52,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 7.7,,FR7,자원 가용성 (RA),Least functionality,최소 기능,SL,all,53,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false
+CR 7.8,,FR7,자원 가용성 (RA),Control system component inventory,구성요소 목록,SL,all,54,(공개판에서 제외: 자체 작성 요약),(공개판에서 제외: 자체 작성 요약),false

@@ -1,0 +1,72 @@
+# AI 게이트웨이(LiteLLM) — 파일럿 사내 설치판(CPU) 설정 (ADR-015)
+# deploy/local/compose.yml 이 이 파일을 게이트웨이에 마운트한다. 개발·평가·표준 구성은 이 파일을 쓰지 않는다.
+#
+# 바탕: ai-gateway/litellm.local.yaml(로컬 라이트 프로필). 차이는 아래 두 가지뿐이다.
+#   1) 모든 별칭에 num_gpu: 0 — GPU가 있는 개발 PC에서 리허설해도 CPU로 돈다(대상 노트북은 GPU가 없어
+#      없어도 CPU지만 명시한다). LiteLLM 은 이 값을 Ollama 요청의 options 로 넘긴다.
+#   2) 시간 상한을 CPU 에 맞게 올렸다(근거는 각 줄 주석).
+# 별칭·모델·num_ctx·keep_alive·재시도·폴백은 라이트 프로필 그대로다. 서비스 코드는 별칭만 안다.
+# 외부 LLM API 와 Ollama *-cloud 모델은 쓰지 않는다(ADR-001·ADR-002). Ollama 주소는 OLLAMA_BASE_URL 로만 받는다.
+#
+# 시간 상한 계산의 기준(가장 느린 경우): 대상 노트북(i7-1360P)의 M6 CPU 실측
+#   프롬프트 처리 36 tok/s, 생성 7.1 tok/s.
+#   워커(chat-large) 한 번 = 프롬프트 예산 3,000토큰 / 36 ≈ 83초 + 출력 상한 400토큰 / 7.1 ≈ 56초 ≈ 140초.
+#   상한은 이 값의 약 1.7배인 240초로 둔다(냉 시작 모델 적재·다른 프로세스 부하 여유).
+#   앱 쪽 상한(COPILOT_STREAM_TIMEOUT_S·AI_GATEWAY_TIMEOUT_S)과의 관계는 deploy/local/CPU_TUNING.md 참고.
+#   상한 세 개는 층이 다르다(api/app/copilot: sse.py, gateway.py).
+#     - 앱 스트림 상한(COPILOT_STREAM_TIMEOUT_S): 한 턴 전체. 넘으면 그래프를 취소하고 error 이벤트로 끝낸다.
+#       사용자에게 보이는 한계이며, bench 판단표가 측정값에 맞춰 90/150/240으로 고른다.
+#     - 앱 클라이언트 상한(AI_GATEWAY_TIMEOUT_S): 게이트웨이 호출 한 번의 연결·청크 사이 대기(읽기) 상한이다.
+#       첫 토큰 전 프롬프트 처리 시간이 여기 걸린다. 이 값이 아래 모델 상한보다 짧으면 게이트웨이가 정한
+#       오류·폴백보다 앱이 먼저 연결을 끊는다. 그래서 CPU 에서는 모델 상한(240) 이상(권고 300)으로 둔다.
+#     - 게이트웨이 모델 상한(이 파일의 timeout): 모델 호출 한 번의 안전망이다.
+#   원칙: 앱 클라이언트 상한(권고 300) ≥ 게이트웨이 모델 상한(240). 스트림 상한은 별개의 한 턴 상한이라
+#   이 순서에 묶지 않는다. 스트림 상한(90/150)이 240보다 짧은 구간에서는 스트림 상한이 먼저 끊는 것이 정상이고,
+#   C 구간(스트림 240)에서는 게이트웨이 상한과 같아진다. compose 기본값(90/90)은 CPU 에서 클라이언트 상한이
+#   먼저 걸리므로 CPU_TUNING.md 판단표의 B·C 구간 값을 쓴다.
+
+model_list:
+  - model_name: chat-small              # 라우터 분류(규칙으로 못 정할 때), 짧은 보조 작업
+    litellm_params:
+      model: ollama_chat/qwen2.5:3b     # ⚠ Qwen Research License(비상업). 목업 시연·의견 수렴까지만(ADR-015)
+      api_base: os.environ/OLLAMA_BASE_URL
+      keep_alive: "30m"                 # 냉 시작 방지(시연 중 모델이 내려가지 않게)
+      num_ctx: 4096
+      num_gpu: 0                        # [CPU 차이 1] GPU 레이어 0 = CPU 전용
+      # [CPU 차이 2] 20 → 60초. 라우터 프롬프트 약 800토큰 / 36 ≈ 22초 + 분류 출력 약 60토큰 / 7.1 ≈ 9초
+      # ≈ 31초의 약 2배
+      timeout: 60
+      stream_timeout: 60
+  - model_name: chat-large              # 코파일럿 답변 생성(워커)
+    litellm_params:
+      model: ollama_chat/qwen2.5:3b     # 라이트 프로필: chat-small 과 같은 3b(폴백에 기대지 않는다)
+      api_base: os.environ/OLLAMA_BASE_URL
+      keep_alive: "30m"
+      # 컨텍스트 4096 고정(라이트 프로필 그대로). 앱의 로컬 프로필 예산(프롬프트 3,000 + 출력 400)이 이 안에 든다.
+      # 4096을 넘는 프롬프트는 Ollama 가 앞부분을 잘라내므로 키우지 않는다(CPU 에서는 메모리·시간만 는다).
+      num_ctx: 4096
+      num_gpu: 0                        # [CPU 차이 1]
+      # [CPU 차이 2] 60 → 240초. 위 머리말 계산: 워커 한 번 최악 약 140초 × 1.7
+      timeout: 240
+      stream_timeout: 240
+  - model_name: embed                   # 요구사항·증적 검색 임베딩 (1024차원)
+    litellm_params:
+      model: ollama/bge-m3              # MIT
+      api_base: os.environ/OLLAMA_BASE_URL
+      keep_alive: "30m"                 # 없으면 Ollama 기본 5분 뒤 내려가 검색 첫 호출이 냉 시작
+      num_gpu: 0                        # [CPU 차이 1]
+      # [CPU 차이 2] 15 → 90초. 기동 시 임베딩 적재는 16건 묶음(AI_EMBED_BATCH_SIZE)으로 보낸다.
+      # 묶음 하나 수천 토큰을 CPU 로 처리하면 수십 초가 걸릴 수 있다. 앱 쪽 AI_EMBED_TIMEOUT_S(권고 120)보다 짧게
+      timeout: 90
+    model_info:
+      mode: embedding
+
+litellm_settings:
+  num_retries: 1                        # 재시도는 게이트웨이에서만 (클라이언트 max_retries=0). 남은 시간은 앱 스트림 상한이 자른다
+  request_timeout: 240                  # [CPU 차이 2] 60 → 240초. chat-large 상한과 같게
+  fallbacks: [{"chat-large": ["chat-small"]}]   # 첫 토큰 전 실패에만 의미. embed는 폴백 금지(벡터 공간이 다름)
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY     # 게이트웨이에만 둔다. api 서비스는 가상 키 사용
+  database_url: os.environ/LITELLM_DATABASE_URL # 사용량 로그 — 앱 DB와 분리된 litellm 데이터베이스

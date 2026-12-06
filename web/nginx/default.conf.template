@@ -1,0 +1,52 @@
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # 보안 헤더. nginx는 location 안에 add_header가 있으면 상위 것을 물려주지 않으므로 /assets/에도 되풀이한다.
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.ciamlogin.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+
+    # API 프록시. 주소는 컨테이너 실행 시점의 API_BASE_URL로 채운다.
+    # API_BASE_URL 형식: 경로·끝 슬래시 없이 scheme://host:port만 (예: http://api:8000).
+    # Host는 지정하지 않아 업스트림 호스트($proxy_host)가 쓰인다(Azure 인그레스 호환).
+    location /api/ {
+        proxy_pass ${API_BASE_URL};
+        proxy_http_version 1.1;
+        proxy_ssl_server_name on;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Request-Id $http_x_request_id;
+        proxy_set_header Connection "";
+
+        # 증적 업로드 상한 25MB + 여유
+        client_max_body_size 30m;
+
+        # SSE(코파일럿 스트림)용: 버퍼링·캐시 끔, 긴 읽기 시간 제한
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+    }
+
+    # 해시가 붙은 정적 자산은 오래 캐시
+    location /assets/ {
+        try_files $uri =404;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.ciamlogin.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "no-referrer" always;
+
+    }
+
+    # SPA 폴백
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

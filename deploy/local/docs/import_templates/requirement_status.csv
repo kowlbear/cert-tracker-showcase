@@ -1,0 +1,3 @@
+target_code,control_code,applicable,exclusion_reason,level_target,level_achieved,status,owner_email,due_date
+SAMPLE-T1,SM-1,true,,2,1,in_progress,owner1@example.invalid,2027-03-31
+SAMPLE-T1,CR 1.1,false,해당 기능 없음(가상 예시),,,excluded,owner2@example.invalid,

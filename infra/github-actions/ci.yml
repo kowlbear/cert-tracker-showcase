@@ -1,0 +1,68 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: migrator
+          POSTGRES_PASSWORD: ci-local-only
+          POSTGRES_DB: tracker
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U migrator -d tracker"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      # DB 테스트(tests/db)가 쓴다: 서비스 컨테이너의 migrator로 tracker_test_db를 새로 만들어 alembic + demo 시드.
+      # 시드는 psql이 필요하다(ubuntu-latest에 postgresql-client 포함). 값은 서비스 컨테이너와 같은 CI 전용 값이다.
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: migrator
+      PGPASSWORD: ci-local-only
+      TEST_DATABASE: tracker_test_db
+      # CI에는 AI 게이트웨이·모델이 없다: 실제 게이트웨이 통합 테스트(tests/copilot)는 건너뛴다.
+      # 모델 없는 단위 테스트(클라이언트 설정·적재 upsert·검색 함수 호출)는 가짜 임베딩으로 항상 돈다.
+      GATEWAY_INTEGRATION: "0"
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.8"
+      - run: uv python install 3.12
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+      - name: 시크릿 스캔(추적 파일, 허용 목록 적용)
+        working-directory: .
+        run: python .claude/hooks/pre_commit_secret_scan.py --all
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

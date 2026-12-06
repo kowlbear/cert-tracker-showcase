@@ -1,0 +1,3 @@
+evidence_code,title,type,description,expiry_date,version,file_name,uploaded_by_email,uploaded_at,approval_status,linked_target_code,linked_control_code
+EV-SAMPLE-1,샘플 개발 절차서,procedure,가상 예시 문서,2028-01-31,1,sample_procedure_v1.pdf,owner1@example.invalid,2026-12-01,approved,SAMPLE-T1,SM-1
+EV-SAMPLE-2,샘플 시험 결과,test_report,가상 예시 문서,,1,sample_test_v1.xlsx,owner2@example.invalid,2026-12-05,pending,SAMPLE-T1,SM-1

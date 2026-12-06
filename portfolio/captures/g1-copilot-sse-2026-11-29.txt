@@ -1,0 +1,761 @@
+id: 1
+event: agent
+data: {"name":"router","step":"start","scenario":null,"request_id":"g1-check-1795927744"}
+
+id: 2
+event: agent
+data: {"name":"router","step":"end","scenario":"S1","request_id":"g1-check-1795927744"}
+
+id: 3
+event: agent
+data: {"name":"gather","step":"start","scenario":"S1","request_id":"g1-check-1795927744"}
+
+id: 4
+event: agent
+data: {"name":"gather","step":"end","scenario":"S1","request_id":"g1-check-1795927744"}
+
+id: 5
+event: agent
+data: {"name":"s1_briefing","step":"start","scenario":"S1","request_id":"g1-check-1795927744"}
+
+: keepalive
+
+id: 6
+event: token
+data: {"text":"결","request_id":"g1-check-1795927744"}
+
+id: 7
+event: token
+data: {"text":"론","request_id":"g1-check-1795927744"}
+
+id: 8
+event: token
+data: {"text":":","request_id":"g1-check-1795927744"}
+
+id: 9
+event: token
+data: {"text":" IS","request_id":"g1-check-1795927744"}
+
+id: 10
+event: token
+data: {"text":"-","request_id":"g1-check-1795927744"}
+
+id: 11
+event: token
+data: {"text":"2","request_id":"g1-check-1795927744"}
+
+id: 12
+event: token
+data: {"text":"0","request_id":"g1-check-1795927744"}
+
+id: 13
+event: token
+data: {"text":"0","request_id":"g1-check-1795927744"}
+
+id: 14
+event: token
+data: {"text":"0","request_id":"g1-check-1795927744"}
+
+id: 15
+event: token
+data: {"text":" SL","request_id":"g1-check-1795927744"}
+
+id: 16
+event: token
+data: {"text":"-","request_id":"g1-check-1795927744"}
+
+id: 17
+event: token
+data: {"text":"2","request_id":"g1-check-1795927744"}
+
+id: 18
+event: token
+data: {"text":" 인","request_id":"g1-check-1795927744"}
+
+id: 19
+event: token
+data: {"text":"증","request_id":"g1-check-1795927744"}
+
+id: 20
+event: token
+data: {"text":"은","request_id":"g1-check-1795927744"}
+
+id: 21
+event: token
+data: {"text":" 현재","request_id":"g1-check-1795927744"}
+
+id: 22
+event: token
+data: {"text":" ","request_id":"g1-check-1795927744"}
+
+id: 23
+event: token
+data: {"text":"2","request_id":"g1-check-1795927744"}
+
+id: 24
+event: token
+data: {"text":"0","request_id":"g1-check-1795927744"}
+
+id: 25
+event: token
+data: {"text":".","request_id":"g1-check-1795927744"}
+
+id: 26
+event: token
+data: {"text":"8","request_id":"g1-check-1795927744"}
+
+id: 27
+event: token
+data: {"text":"%","request_id":"g1-check-1795927744"}
+
+id: 28
+event: token
+data: {"text":" 진행","request_id":"g1-check-1795927744"}
+
+id: 29
+event: token
+data: {"text":" 중","request_id":"g1-check-1795927744"}
+
+id: 30
+event: token
+data: {"text":"이며","request_id":"g1-check-1795927744"}
+
+id: 31
+event: token
+data: {"text":",","request_id":"g1-check-1795927744"}
+
+id: 32
+event: token
+data: {"text":" ","request_id":"g1-check-1795927744"}
+
+id: 33
+event: token
+data: {"text":"4","request_id":"g1-check-1795927744"}
+
+id: 34
+event: token
+data: {"text":"2","request_id":"g1-check-1795927744"}
+
+id: 35
+event: token
+data: {"text":"개","request_id":"g1-check-1795927744"}
+
+id: 36
+event: token
+data: {"text":"의","request_id":"g1-check-1795927744"}
+
+id: 37
+event: token
+data: {"text":" 갭","request_id":"g1-check-1795927744"}
+
+id: 38
+event: token
+data: {"text":"이","request_id":"g1-check-1795927744"}
+
+id: 39
+event: token
+data: {"text":" 남","request_id":"g1-check-1795927744"}
+
+id: 40
+event: token
+data: {"text":"아","request_id":"g1-check-1795927744"}
+
+id: 41
+event: token
+data: {"text":" 있습니다","request_id":"g1-check-1795927744"}
+
+id: 42
+event: token
+data: {"text":".\n\n","request_id":"g1-check-1795927744"}
+
+id: 43
+event: token
+data: {"text":"근","request_id":"g1-check-1795927744"}
+
+id: 44
+event: token
+data: {"text":"거","request_id":"g1-check-1795927744"}
+
+id: 45
+event: token
+data: {"text":":\n","request_id":"g1-check-1795927744"}
+
+id: 46
+event: token
+data: {"text":"``","request_id":"g1-check-1795927744"}
+
+id: 47
+event: token
+data: {"text":"`\n","request_id":"g1-check-1795927744"}
+
+id: 48
+event: token
+data: {"text":"[T","request_id":"g1-check-1795927744"}
+
+id: 49
+event: token
+data: {"text":"-","request_id":"g1-check-1795927744"}
+
+id: 50
+event: token
+data: {"text":"SD","request_id":"g1-check-1795927744"}
+
+id: 51
+event: token
+data: {"text":"LA","request_id":"g1-check-1795927744"}
+
+id: 52
+event: token
+data: {"text":" progress","request_id":"g1-check-1795927744"}
+
+id: 53
+event: token
+data: {"text":"_pct","request_id":"g1-check-1795927744"}
+
+id: 54
+event: token
+data: {"text":"=","request_id":"g1-check-1795927744"}
+
+id: 55
+event: token
+data: {"text":"3","request_id":"g1-check-1795927744"}
+
+id: 56
+event: token
+data: {"text":"8","request_id":"g1-check-1795927744"}
+
+id: 57
+event: token
+data: {"text":".","request_id":"g1-check-1795927744"}
+
+id: 58
+event: token
+data: {"text":"3","request_id":"g1-check-1795927744"}
+
+id: 59
+event: token
+data: {"text":"%","request_id":"g1-check-1795927744"}
+
+id: 60
+event: token
+data: {"text":" gap","request_id":"g1-check-1795927744"}
+
+id: 61
+event: token
+data: {"text":"_count","request_id":"g1-check-1795927744"}
+
+id: 62
+event: token
+data: {"text":"=","request_id":"g1-check-1795927744"}
+
+id: 63
+event: token
+data: {"text":"2","request_id":"g1-check-1795927744"}
+
+id: 64
+event: token
+data: {"text":"9","request_id":"g1-check-1795927744"}
+
+id: 65
+event: token
+data: {"text":"]\n","request_id":"g1-check-1795927744"}
+
+id: 66
+event: token
+data: {"text":"[T","request_id":"g1-check-1795927744"}
+
+id: 67
+event: token
+data: {"text":"-IS","request_id":"g1-check-1795927744"}
+
+id: 68
+event: token
+data: {"text":"2","request_id":"g1-check-1795927744"}
+
+id: 69
+event: token
+data: {"text":"0","request_id":"g1-check-1795927744"}
+
+id: 70
+event: token
+data: {"text":"0","request_id":"g1-check-1795927744"}
+
+id: 71
+event: token
+data: {"text":"0","request_id":"g1-check-1795927744"}
+
+id: 72
+event: token
+data: {"text":"-S","request_id":"g1-check-1795927744"}
+
+id: 73
+event: token
+data: {"text":"L","request_id":"g1-check-1795927744"}
+
+id: 74
+event: token
+data: {"text":"2","request_id":"g1-check-1795927744"}
+
+id: 75
+event: token
+data: {"text":" progress","request_id":"g1-check-1795927744"}
+
+id: 76
+event: token
+data: {"text":"_pct","request_id":"g1-check-1795927744"}
+
+id: 77
+event: token
+data: {"text":"=","request_id":"g1-check-1795927744"}
+
+id: 78
+event: token
+data: {"text":"2","request_id":"g1-check-1795927744"}
+
+id: 79
+event: token
+data: {"text":"0","request_id":"g1-check-1795927744"}
+
+id: 80
+event: token
+data: {"text":".","request_id":"g1-check-1795927744"}
+
+id: 81
+event: token
+data: {"text":"8","request_id":"g1-check-1795927744"}
+
+id: 82
+event: token
+data: {"text":" gap","request_id":"g1-check-1795927744"}
+
+id: 83
+event: token
+data: {"text":"_count","request_id":"g1-check-1795927744"}
+
+id: 84
+event: token
+data: {"text":"=","request_id":"g1-check-1795927744"}
+
+id: 85
+event: token
+data: {"text":"4","request_id":"g1-check-1795927744"}
+
+id: 86
+event: token
+data: {"text":"2","request_id":"g1-check-1795927744"}
+
+id: 87
+event: token
+data: {"text":"]\n","request_id":"g1-check-1795927744"}
+
+id: 88
+event: token
+data: {"text":"``","request_id":"g1-check-1795927744"}
+
+id: 89
+event: token
+data: {"text":"`\n\n","request_id":"g1-check-1795927744"}
+
+id: 90
+event: token
+data: {"text":"다","request_id":"g1-check-1795927744"}
+
+id: 91
+event: token
+data: {"text":"음","request_id":"g1-check-1795927744"}
+
+id: 92
+event: token
+data: {"text":" 행동","request_id":"g1-check-1795927744"}
+
+id: 93
+event: token
+data: {"text":":\n","request_id":"g1-check-1795927744"}
+
+id: 94
+event: token
+data: {"text":"1","request_id":"g1-check-1795927744"}
+
+id: 95
+event: token
+data: {"text":".","request_id":"g1-check-1795927744"}
+
+id: 96
+event: token
+data: {"text":" T","request_id":"g1-check-1795927744"}
+
+id: 97
+event: token
+data: {"text":"-IS","request_id":"g1-check-1795927744"}
+
+id: 98
+event: token
+data: {"text":"2","request_id":"g1-check-1795927744"}
+
+id: 99
+event: token
+data: {"text":"0","request_id":"g1-check-1795927744"}
+
+id: 100
+event: token
+data: {"text":"0","request_id":"g1-check-1795927744"}
+
+id: 101
+event: token
+data: {"text":"0","request_id":"g1-check-1795927744"}
+
+id: 102
+event: token
+data: {"text":"-S","request_id":"g1-check-1795927744"}
+
+id: 103
+event: token
+data: {"text":"L","request_id":"g1-check-1795927744"}
+
+id: 104
+event: token
+data: {"text":"2","request_id":"g1-check-1795927744"}
+
+id: 105
+event: token
+data: {"text":" 목","request_id":"g1-check-1795927744"}
+
+id: 106
+event: token
+data: {"text":"표","request_id":"g1-check-1795927744"}
+
+id: 107
+event: token
+data: {"text":"의","request_id":"g1-check-1795927744"}
+
+id: 108
+event: token
+data: {"text":" 진행","request_id":"g1-check-1795927744"}
+
+id: 109
+event: token
+data: {"text":" 상","request_id":"g1-check-1795927744"}
+
+id: 110
+event: token
+data: {"text":"황","request_id":"g1-check-1795927744"}
+
+id: 111
+event: token
+data: {"text":"을","request_id":"g1-check-1795927744"}
+
+id: 112
+event: token
+data: {"text":" 확인","request_id":"g1-check-1795927744"}
+
+id: 113
+event: token
+data: {"text":"하고","request_id":"g1-check-1795927744"}
+
+id: 114
+event: token
+data: {"text":",","request_id":"g1-check-1795927744"}
+
+id: 115
+event: token
+data: {"text":" 필요","request_id":"g1-check-1795927744"}
+
+id: 116
+event: token
+data: {"text":"하다","request_id":"g1-check-1795927744"}
+
+id: 117
+event: token
+data: {"text":"면","request_id":"g1-check-1795927744"}
+
+id: 118
+event: token
+data: {"text":" 추가","request_id":"g1-check-1795927744"}
+
+id: 119
+event: token
+data: {"text":" 정보","request_id":"g1-check-1795927744"}
+
+id: 120
+event: token
+data: {"text":"를","request_id":"g1-check-1795927744"}
+
+id: 121
+event: token
+data: {"text":" 요청","request_id":"g1-check-1795927744"}
+
+id: 122
+event: token
+data: {"text":"할","request_id":"g1-check-1795927744"}
+
+id: 123
+event: token
+data: {"text":" 수","request_id":"g1-check-1795927744"}
+
+id: 124
+event: token
+data: {"text":" 있습니다","request_id":"g1-check-1795927744"}
+
+id: 125
+event: token
+data: {"text":".\n","request_id":"g1-check-1795927744"}
+
+id: 126
+event: token
+data: {"text":"2","request_id":"g1-check-1795927744"}
+
+id: 127
+event: token
+data: {"text":".","request_id":"g1-check-1795927744"}
+
+id: 128
+event: token
+data: {"text":" T","request_id":"g1-check-1795927744"}
+
+id: 129
+event: token
+data: {"text":"-","request_id":"g1-check-1795927744"}
+
+id: 130
+event: token
+data: {"text":"SD","request_id":"g1-check-1795927744"}
+
+id: 131
+event: token
+data: {"text":"LA","request_id":"g1-check-1795927744"}
+
+id: 132
+event: token
+data: {"text":" 목","request_id":"g1-check-1795927744"}
+
+id: 133
+event: token
+data: {"text":"표","request_id":"g1-check-1795927744"}
+
+id: 134
+event: token
+data: {"text":"의","request_id":"g1-check-1795927744"}
+
+id: 135
+event: token
+data: {"text":" 진행","request_id":"g1-check-1795927744"}
+
+id: 136
+event: token
+data: {"text":" 상","request_id":"g1-check-1795927744"}
+
+id: 137
+event: token
+data: {"text":"황","request_id":"g1-check-1795927744"}
+
+id: 138
+event: token
+data: {"text":"을","request_id":"g1-check-1795927744"}
+
+id: 139
+event: token
+data: {"text":" 확인","request_id":"g1-check-1795927744"}
+
+id: 140
+event: token
+data: {"text":"하고","request_id":"g1-check-1795927744"}
+
+id: 141
+event: token
+data: {"text":",","request_id":"g1-check-1795927744"}
+
+id: 142
+event: token
+data: {"text":" 필요","request_id":"g1-check-1795927744"}
+
+id: 143
+event: token
+data: {"text":"하다","request_id":"g1-check-1795927744"}
+
+id: 144
+event: token
+data: {"text":"면","request_id":"g1-check-1795927744"}
+
+id: 145
+event: token
+data: {"text":" 추가","request_id":"g1-check-1795927744"}
+
+id: 146
+event: token
+data: {"text":" 정보","request_id":"g1-check-1795927744"}
+
+id: 147
+event: token
+data: {"text":"를","request_id":"g1-check-1795927744"}
+
+id: 148
+event: token
+data: {"text":" 요청","request_id":"g1-check-1795927744"}
+
+id: 149
+event: token
+data: {"text":"할","request_id":"g1-check-1795927744"}
+
+id: 150
+event: token
+data: {"text":" 수","request_id":"g1-check-1795927744"}
+
+id: 151
+event: token
+data: {"text":" 있습니다","request_id":"g1-check-1795927744"}
+
+id: 152
+event: token
+data: {"text":".\n","request_id":"g1-check-1795927744"}
+
+id: 153
+event: token
+data: {"text":"3","request_id":"g1-check-1795927744"}
+
+id: 154
+event: token
+data: {"text":".","request_id":"g1-check-1795927744"}
+
+id: 155
+event: token
+data: {"text":" T","request_id":"g1-check-1795927744"}
+
+id: 156
+event: token
+data: {"text":"-IS","request_id":"g1-check-1795927744"}
+
+id: 157
+event: token
+data: {"text":"2","request_id":"g1-check-1795927744"}
+
+id: 158
+event: token
+data: {"text":"0","request_id":"g1-check-1795927744"}
+
+id: 159
+event: token
+data: {"text":"0","request_id":"g1-check-1795927744"}
+
+id: 160
+event: token
+data: {"text":"0","request_id":"g1-check-1795927744"}
+
+id: 161
+event: token
+data: {"text":"-S","request_id":"g1-check-1795927744"}
+
+id: 162
+event: token
+data: {"text":"L","request_id":"g1-check-1795927744"}
+
+id: 163
+event: token
+data: {"text":"2","request_id":"g1-check-1795927744"}
+
+id: 164
+event: token
+data: {"text":" 목","request_id":"g1-check-1795927744"}
+
+id: 165
+event: token
+data: {"text":"표","request_id":"g1-check-1795927744"}
+
+id: 166
+event: token
+data: {"text":"의","request_id":"g1-check-1795927744"}
+
+id: 167
+event: token
+data: {"text":" 갭","request_id":"g1-check-1795927744"}
+
+id: 168
+event: token
+data: {"text":"을","request_id":"g1-check-1795927744"}
+
+id: 169
+event: token
+data: {"text":" 확인","request_id":"g1-check-1795927744"}
+
+id: 170
+event: token
+data: {"text":"하고","request_id":"g1-check-1795927744"}
+
+id: 171
+event: token
+data: {"text":",","request_id":"g1-check-1795927744"}
+
+id: 172
+event: token
+data: {"text":" 필요","request_id":"g1-check-1795927744"}
+
+id: 173
+event: token
+data: {"text":"하다","request_id":"g1-check-1795927744"}
+
+id: 174
+event: token
+data: {"text":"면","request_id":"g1-check-1795927744"}
+
+id: 175
+event: token
+data: {"text":" 추가","request_id":"g1-check-1795927744"}
+
+id: 176
+event: token
+data: {"text":" 정보","request_id":"g1-check-1795927744"}
+
+id: 177
+event: token
+data: {"text":"를","request_id":"g1-check-1795927744"}
+
+id: 178
+event: token
+data: {"text":" 요청","request_id":"g1-check-1795927744"}
+
+id: 179
+event: token
+data: {"text":"할","request_id":"g1-check-1795927744"}
+
+id: 180
+event: token
+data: {"text":" 수","request_id":"g1-check-1795927744"}
+
+id: 181
+event: token
+data: {"text":" 있습니다","request_id":"g1-check-1795927744"}
+
+id: 182
+event: token
+data: {"text":".","request_id":"g1-check-1795927744"}
+
+id: 183
+event: agent
+data: {"name":"s1_briefing","step":"end","scenario":"S1","request_id":"g1-check-1795927744"}
+
+id: 184
+event: agent
+data: {"name":"critic","step":"start","scenario":"S1","request_id":"g1-check-1795927744"}
+
+id: 185
+event: agent
+data: {"name":"critic","step":"end","scenario":"S1","request_id":"g1-check-1795927744"}
+
+id: 186
+event: agent
+data: {"name":"responder","step":"start","scenario":"S1","request_id":"g1-check-1795927744"}
+
+id: 187
+event: citation
+data: {"type":"target","id":"T-IS2000-SL2","title":"IS-2000 L2 산업용 스위치 구성요소 인증 (4-2 SL-2)","request_id":"g1-check-1795927744"}
+
+id: 188
+event: citation
+data: {"type":"target","id":"T-SDLA","title":"전사 보안 개발 수명주기 (4-1 ML-2)","request_id":"g1-check-1795927744"}
+
+id: 189
+event: agent
+data: {"name":"responder","step":"end","scenario":"S1","request_id":"g1-check-1795927744"}
+
+id: 190
+event: done
+data: {"message_id":"19611b31-96d7-4429-a4d8-71a45c784834","scenario":"S1","citation_count":2,"first_token_ms":28892,"coverage":{"requested":3,"failed":[]},"answer_source":"model","annotated":false,"code_notices":[],"route_source":"rule","rewrite_timed_out":false,"revisions":0,"critic_rules":[[]],"critic_extension":false,"request_id":"g1-check-1795927744"}

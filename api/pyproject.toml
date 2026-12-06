@@ -1,0 +1,51 @@
+[project]
+name = "cert-tracker-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "azure-communication-email>=1.1.0",
+    "azure-identity>=1.27.0",
+    "azure-storage-blob>=12.31.1",
+    "fastapi>=0.165.0",
+    "langgraph>=1.2.24",
+    "openai>=3.60.0",
+    "opentelemetry-api>=1.45.2",
+    "opentelemetry-instrumentation-fastapi>=0.66b2",
+    "opentelemetry-sdk>=1.45.2",
+    "pgvector>=0.5.1",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.3",
+    "pyjwt[crypto]>=2.15.1",
+    "python-multipart>=0.0.34",
+    "sqlalchemy>=2.1.9",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "httpx2>=2.16.2",
+    "pytest>=9.2.0",
+    "pyyaml>=6.0.4",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["ac(id): 이 테스트가 증명하는 인수 기준 ID (proof-results.json에 기록)"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "E402", "S603", "S607", "S608", "E501", "B008"]
+"migrations/**" = ["E501"]
+"app/db/**" = ["E501", "B008"]  # 한국어 독스트링, FastAPI Depends
+"app/deps.py" = ["B008"]  # FastAPI Depends
+"app/routers/**" = ["B008"]

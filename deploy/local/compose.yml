@@ -1,0 +1,148 @@
+﻿# 파일럿 회사 사내 설치판 (ADR-015) — 한 대의 Windows 노트북, 목업 데이터, 호스트 Ollama(CPU)
+# 사용: docker compose -f deploy/local/compose.yml --env-file .env up -d   (보통은 deploy/local/start.ps1)
+# - 개발용 docker-compose.yml(프로젝트 cert-tracker)과 이름·볼륨이 달라 같은 PC에서 동시에 떠도 충돌하지 않는다.
+# - 호스트에 여는 포트는 web 하나(127.0.0.1)뿐이다. db·게이트웨이·api·blob·mail은 컨테이너 네트워크 안에서만 닿는다.
+# - 상대 경로(./, ../../)는 이 파일이 있는 deploy/local 기준이다. .env는 저장소 루트의 것을 경로로만 넘긴다(다른 위치는 PILOT_ENV_FILE=절대경로, 스크립트는 -EnvFile).
+# - 모델 이름은 여기에 쓰지 않는다. 게이트웨이 설정(litellm.cpu.yaml)이 별칭을 모델에 잇는다.
+name: cert-tracker-pilot
+
+x-api-env: &api-env
+  APP_ENV: local
+  DATABASE_URL: postgresql+psycopg://app_user:change-me-local-only@db:5432/tracker
+  BLOB_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://blob:10000/devstoreaccount1;
+  AUTH_MODE: dev
+  AI_GATEWAY_URL: http://ai-gateway:4000/v1
+  MAIL_MODE: smtp
+  SMTP_HOST: mail
+  SMTP_PORT: "1025"
+  APP_BASE_URL: http://127.0.0.1:${PILOT_WEB_PORT:-8080}
+  COPILOT_PROFILE: local
+  DEMO_NOTICE: "true"
+  # CPU용 조정 자리. 기본값은 지금 코드(로컬 프로필)의 값과 같다. 권고 값은 CPU_TUNING.md, 바꿀 때는 .env 또는 셸에서 넣는다.
+  AI_GATEWAY_TIMEOUT_S: ${AI_GATEWAY_TIMEOUT_S:-90}
+  AI_EMBED_TIMEOUT_S: ${AI_EMBED_TIMEOUT_S:-30}
+  COPILOT_STREAM_TIMEOUT_S: ${COPILOT_STREAM_TIMEOUT_S:-90}
+  COPILOT_REVISION_WINDOW_S: ${COPILOT_REVISION_WINDOW_S:-45}
+  COPILOT_MAX_REVISIONS: ${COPILOT_MAX_REVISIONS:-2}
+  COPILOT_PROMPT_TOKEN_BUDGET: ${COPILOT_PROMPT_TOKEN_BUDGET:-3000}
+  COPILOT_MAX_OUTPUT_TOKENS: ${COPILOT_MAX_OUTPUT_TOKENS:-400}
+
+x-env-file: &env-file
+  - path: ${PILOT_ENV_FILE:-../../.env}
+    required: false      # 없으면 install.ps1이 .env.example을 복사해 알려 준다
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: migrator
+      POSTGRES_PASSWORD: migrator-local-only
+      POSTGRES_DB: tracker
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U migrator -d tracker"]
+      interval: 5s
+      retries: 10
+
+  migrate:
+    # 스키마(alembic: schema.sql + schema_search.sql) -> 데모 시드(카탈로그) -> 파일럿 목업 시드 -> litellm DB. 재실행 안전.
+    # db/seed.sh all 은 SEED_PILOT=true 일 때 파일럿 시드까지 넣는다.
+    build:
+      context: ../../api
+      target: migrate
+    depends_on:
+      db: { condition: service_healthy }
+    working_dir: /app
+    volumes:
+      - ../../db:/kit/db:ro
+      - ../../seed:/kit/seed:ro      # demo_seed.sql의 \copy가 상대 경로(seed/*.csv)로 읽는다
+    environment:
+      PGHOST: db
+      PGUSER: migrator
+      PGPASSWORD: migrator-local-only
+      PGDATABASE: tracker
+      DB_SQL_DIR: /kit/db
+      SEED_PILOT: "true"
+    command: ["sh", "-c", "alembic upgrade head && sh /kit/db/seed.sh all"]
+    restart: "no"
+
+  blob:
+    image: mcr.microsoft.com/azure-storage/azurite
+    command: azurite-blob --blobHost 0.0.0.0 --skipApiVersionCheck
+    volumes:
+      - blobdata:/data
+
+  mail:
+    # 초대 메일 수신기(api가 SMTP로 보낸다). 호스트 포트는 열지 않는다. 받은 메일은 컨테이너 안에만 쌓인다.
+    image: axllent/mailpit
+
+  ai-gateway:
+    image: ghcr.io/berriai/litellm:v1.108.8-lts
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    env_file: *env-file
+    environment:
+      LITELLM_DATABASE_URL: postgresql://migrator:migrator-local-only@db:5432/litellm
+      OLLAMA_BASE_URL: http://host.docker.internal:11434    # 호스트에 설치한 Ollama
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./litellm.cpu.yaml:/app/config.yaml:ro
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    expose: ["4000"]
+
+  api:
+    image: cert-tracker-pilot-api
+    build:
+      context: ../../api
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      blob: { condition: service_started }
+      mail: { condition: service_started }
+      ai-gateway: { condition: service_started }
+    env_file: *env-file
+    environment: *api-env
+    expose: ["8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  embed-ingest:
+    # 1회 실행: 요구사항(공용 카탈로그) + 파일럿 회사 증적 임베딩. 게이트웨이·Ollama가 아직 준비 중이면 재시도한다. 재실행 안전.
+    image: cert-tracker-pilot-api
+    depends_on:
+      api: { condition: service_healthy }
+    env_file: *env-file
+    environment: *api-env
+    command:
+      - sh
+      - -c
+      - |
+        i=0
+        while [ "$$i" -lt 30 ]; do
+          if python -m app.cli.embed_ingest --org 00000000-0000-0000-0000-00000000f001; then exit 0; fi
+          i=$$((i+1)); echo "embed-ingest: 재시도 $$i/30 (게이트웨이·Ollama 준비 대기)"; sleep 10
+        done
+        exit 1
+    restart: "no"
+
+  web:
+    build: ../../web
+    depends_on:
+      api: { condition: service_healthy }
+    environment:
+      API_BASE_URL: http://api:8000
+    ports:
+      - "127.0.0.1:${PILOT_WEB_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+  blobdata:

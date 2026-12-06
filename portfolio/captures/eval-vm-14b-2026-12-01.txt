@@ -1,0 +1,15 @@
+# 평가 전용 GPU VM (Standard_NC4as_T4_v3, Korea Central) — 2026-12-01, 14b 평가 직후
+# 오케스트레이터가 평가 VM에서 직접 실행한 출력을 옮긴 기록이다(구독 ID·IP 없음). 근거로 쓰는 문서: sdd/01_planning/03_architecture/ADR-014-standard-model-14b.md
+[ollama --version]  ollama version is 0.40.19
+[ollama list]
+qwen2.5:14b      7cdf5a0187d5    9.0 GB
+bge-m3:latest    790764642607    1.2 GB
+qwen2.5:7b       845dbda0ea48    4.7 GB
+qwen2.5:3b       357c53fb659c    1.9 GB
+[nvidia-smi]  Tesla T4, 드라이버 615.71.10, GPU 메모리 사용 12191 MiB / 16384 MiB (아래 세 모델 적재 상태)
+[/api/ps — 동시에 적재된 모델]
+qwen2.5:14b    size_vram 9.48 GB   context 4096
+qwen2.5:3b     size_vram 2.16 GB   context 4096
+bge-m3:latest  size_vram 0.69 GB   context 4096
+[디스크]  / 62G 중 23G 사용 (모델 4종 + OS + 드라이버)
+[생성 속도·적재 시간]  /api/generate 1회(짧은 프롬프트, num_predict 40): 적재 4.5초, 초당 23.6토큰 — 2026-12-01 01:38 KST 측정, 1회 값

@@ -1,0 +1,16 @@
+# "compose 한 번으로 전체 실행" 확인용 override (M12). 공용 스택(프로젝트 cert-tracker)과 겹치지 않게 호스트 포트만 바꾼다.
+#   docker compose -p cert-accept -f docker-compose.yml -f tests/acceptance/compose.accept.override.yml up -d --build
+# 정리(이 프로젝트만; 공용 스택의 볼륨은 건드리지 않는다):
+#   docker compose -p cert-accept -f docker-compose.yml -f tests/acceptance/compose.accept.override.yml down -v
+# -p cert-accept 가 없으면 이 override 를 쓰지 않는다(공용 프로젝트에 down -v 를 하면 공용 DB 볼륨이 지워진다).
+services:
+  db:
+    ports: !override ["15432:5432"]
+  blob:
+    ports: !override ["20000:10000"]
+  mail:
+    ports: !override ["18025:8025", "11025:1025"]
+  api:
+    ports: !override ["18000:8000"]
+  web:
+    ports: !override ["15173:80"]

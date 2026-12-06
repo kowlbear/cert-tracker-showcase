@@ -1,0 +1,6 @@
+# 리눅스 컨테이너에 그대로 마운트되는 파일(SQL·CSV·셸·설정)이 CRLF로 바뀌지 않게 LF로 고정한다
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.mp4 binary

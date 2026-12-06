@@ -1,0 +1,73 @@
+# az deployment sub what-if — 표준 구성(infra/main.bicep @3ae3e03), 2026-11-30
+# 구독 범위, 위치 koreacentral, environmentName=certdev. 리소스를 만들지 않는 미리보기다.
+# 태그는 데모 때 값(team=cert-tracker, week=7, owner=<소유자>), Entra·ACS·SSH 키·예산·비밀은 자리표시 값으로 넣었다 — 실제 배포 값이 아니다.
+# 구독 ID는 지웠다. "Unsupported" 11건은 관리 ID가 아직 없어 미리보기가 평가하지 못한 것이다: 역할 할당 10건과 PostgreSQL Entra 관리자 1건(이름이 관리 ID의 principalId).
+status: Succeeded   Create=56  Unsupported=11
+
+Create      /subscriptions/<구독>/resourceGroups/rg-certdev
+Create      Microsoft.App/containerApps/ai-gateway
+Create      Microsoft.App/containerApps/api
+Create      Microsoft.App/containerApps/web
+Create      Microsoft.App/jobs/job-embed
+Create      Microsoft.App/jobs/job-migrate
+Create      Microsoft.App/jobs/job-smoke
+Create      Microsoft.App/jobs/job-verify
+Create      Microsoft.App/managedEnvironments/cae-<접미사>
+Create      Microsoft.Compute/virtualMachines/vm-ollama-<접미사>
+Create      Microsoft.Compute/virtualMachines/vm-ollama-<접미사>/extensions/NvidiaGpuDriverLinux
+Create      Microsoft.Authorization/roleAssignments/<guid>
+Create      Microsoft.Authorization/roleAssignments/<guid>
+Create      Microsoft.Consumption/budgets/budget-certdev
+Create      Microsoft.ContainerRegistry/registries/cr<접미사>
+Create      Microsoft.DBforPostgreSQL/flexibleServers/psql-<접미사>
+Create      Microsoft.DBforPostgreSQL/flexibleServers/psql-<접미사>/configurations/azure.extensions
+Create      Microsoft.DBforPostgreSQL/flexibleServers/psql-<접미사>/databases/litellm
+Create      Microsoft.DBforPostgreSQL/flexibleServers/psql-<접미사>/databases/tracker
+Create      Microsoft.DevTestLab/schedules/shutdown-computevm-vm-ollama-<접미사>
+Create      Microsoft.Insights/components/appi-<접미사>
+Create      Microsoft.KeyVault/vaults/kv-<접미사>
+Create      Microsoft.KeyVault/vaults/kv-<접미사>/secrets/ai-gateway-key
+Create      Microsoft.KeyVault/vaults/kv-<접미사>/secrets/auth-signing-key
+Create      Microsoft.KeyVault/vaults/kv-<접미사>/secrets/litellm-database-url
+Create      Microsoft.KeyVault/vaults/kv-<접미사>/secrets/litellm-master-key
+Create      Microsoft.KeyVault/vaults/kv-<접미사>/secrets/postgres-admin-password
+Create      Microsoft.Logic/workflows/logic-vm-start-<접미사>
+Create      Microsoft.Logic/workflows/logic-vm-stop-<접미사>
+Create      Microsoft.ManagedIdentity/userAssignedIdentities/id-api-<접미사>
+Create      Microsoft.ManagedIdentity/userAssignedIdentities/id-embed-<접미사>
+Create      Microsoft.ManagedIdentity/userAssignedIdentities/id-gw-<접미사>
+Create      Microsoft.ManagedIdentity/userAssignedIdentities/id-migrate-<접미사>
+Create      Microsoft.ManagedIdentity/userAssignedIdentities/id-web-<접미사>
+Create      Microsoft.Network/natGateways/ng-<접미사>
+Create      Microsoft.Network/networkInterfaces/nic-ollama-<접미사>
+Create      Microsoft.Network/networkSecurityGroups/nsg-pe-<접미사>
+Create      Microsoft.Network/networkSecurityGroups/nsg-vm-<접미사>
+Create      Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net
+Create      Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net/virtualNetworkLinks/link-<접미사>
+Create      Microsoft.Network/privateDnsZones/privatelink.postgres.database.azure.com
+Create      Microsoft.Network/privateDnsZones/privatelink.postgres.database.azure.com/virtualNetworkLinks/link-<접미사>
+Create      Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net
+Create      Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net/virtualNetworkLinks/link-<접미사>
+Create      Microsoft.Network/privateEndpoints/pe-blob-<접미사>
+Create      Microsoft.Network/privateEndpoints/pe-blob-<접미사>/privateDnsZoneGroups/default
+Create      Microsoft.Network/privateEndpoints/pe-kv-<접미사>
+Create      Microsoft.Network/privateEndpoints/pe-kv-<접미사>/privateDnsZoneGroups/default
+Create      Microsoft.Network/privateEndpoints/pe-psql-<접미사>
+Create      Microsoft.Network/privateEndpoints/pe-psql-<접미사>/privateDnsZoneGroups/default
+Create      Microsoft.Network/publicIPAddresses/pip-nat-<접미사>
+Create      Microsoft.Network/virtualNetworks/vnet-<접미사>
+Create      Microsoft.OperationalInsights/workspaces/log-<접미사>
+Create      Microsoft.Storage/storageAccounts/st<접미사>
+Create      Microsoft.Storage/storageAccounts/st<접미사>/blobServices/default
+Create      Microsoft.Storage/storageAccounts/st<접미사>/blobServices/default/containers/evidence
+Unsupported Microsoft.ManagedIdentity/userAssignedIdentities/id-api-<접미사>', '2023-01-31').principalId, '<guid>'))]
+Unsupported Microsoft.ManagedIdentity/userAssignedIdentities/id-api-<접미사>', '2023-01-31').principalId, '<guid>'))]
+Unsupported Microsoft.ManagedIdentity/userAssignedIdentities/id-api-<접미사>', '2023-01-31').principalId, '<guid>'))]
+Unsupported Microsoft.ManagedIdentity/userAssignedIdentities/id-gw-<접미사>', '2023-01-31').principalId, '<guid>'))]
+Unsupported Microsoft.ManagedIdentity/userAssignedIdentities/id-gw-<접미사>', '2023-01-31').principalId, '<guid>'))]
+Unsupported Microsoft.ManagedIdentity/userAssignedIdentities/id-embed-<접미사>', '2023-01-31').principalId, '<guid>'))]
+Unsupported Microsoft.ManagedIdentity/userAssignedIdentities/id-migrate-<접미사>', '2023-01-31').principalId), '/'), lambda('x', not(empty(lambdaVariables('x
+Unsupported Microsoft.ManagedIdentity/userAssignedIdentities/id-web-<접미사>', '2023-01-31').principalId, '<guid>'))]
+Unsupported Microsoft.ManagedIdentity/userAssignedIdentities/id-api-<접미사>', '2023-01-31').principalId, '<guid>'))]
+Unsupported Microsoft.ManagedIdentity/userAssignedIdentities/id-migrate-<접미사>', '2023-01-31').principalId, '<guid>'))]
+Unsupported Microsoft.ManagedIdentity/userAssignedIdentities/id-embed-<접미사>', '2023-01-31').principalId, '<guid>'))]

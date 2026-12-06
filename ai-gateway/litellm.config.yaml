@@ -1,0 +1,41 @@
+# AI 게이트웨이(LiteLLM) 표준 구성 — Azure GPU VM·NVIDIA GPU 로컬 (리테일 챗봇 ADR-001 패턴 적용)
+# 서비스 코드는 모델 이름을 모르고 별칭(chat-small·chat-large·embed)만 쓴다.
+# 공급자는 Ollama. 환경 차이는 OLLAMA_BASE_URL(로컬 PC / Azure GPU VM 사설 IP)이다.
+# 로컬 CPU 라이트 프로필은 litellm.local.yaml(compose 기본). 차이: chat-large 모델, chat 별칭 num_ctx.
+# GPU 환경에서 compose로 이 파일을 쓰려면 LITELLM_CONFIG=litellm.config.yaml.
+# 2026-12-01 chat-large 를 qwen2.5:7b → qwen2.5:14b 로 바꿈(사람 결정). 근거: 같은 T4·같은 코드에서
+# 블록 제외 시나리오 7b 14/20(evals/reports/2026-12-01-6) → 14b 17/20(2026-12-01-7·-8), 시간 상한 90초.
+
+model_list:
+  - model_name: chat-small              # 라우터 분류(규칙으로 못 정할 때), 짧은 보조 작업
+    litellm_params:
+      model: ollama_chat/qwen2.5:3b     # ⚠ Qwen Research License(비상업). 외부 서비스 운영 전 Apache 2.0 모델로 교체
+      api_base: os.environ/OLLAMA_BASE_URL
+      keep_alive: "30m"                 # 냉 시작 방지. M6 확인: ollama_chat 요청 본문으로 전달됨(/api/ps expires_at = 마지막 호출 + 30분)
+      timeout: 20
+      stream_timeout: 20
+  - model_name: chat-large              # 코파일럿 답변 생성(워커)
+    litellm_params:
+      model: ollama_chat/qwen2.5:14b    # Apache 2.0. 라이트 프로필(로컬 CPU)은 litellm.local.yaml 에서 qwen2.5:3b
+      api_base: os.environ/OLLAMA_BASE_URL
+      keep_alive: "30m"
+      timeout: 90                       # 14b(T4 약 24토큰/초): 앱의 스트림·게이트웨이 상한 90초와 같게
+      stream_timeout: 90
+  - model_name: embed                   # 요구사항·증적 검색 임베딩 (1024차원)
+    litellm_params:
+      model: ollama/bge-m3              # MIT
+      api_base: os.environ/OLLAMA_BASE_URL
+      timeout: 15
+      keep_alive: "30m"                 # 없으면 Ollama 기본 5분 뒤 내려가 검색 첫 호출이 냉 시작
+    model_info:
+      mode: embedding
+
+litellm_settings:
+  num_retries: 1                        # 재시도는 게이트웨이에서만 (클라이언트 max_retries=0)
+  request_timeout: 90
+  fallbacks: [{"chat-large": ["chat-small"]}]   # 첫 토큰 전 실패에만 의미. embed는 폴백 금지(벡터 공간이 다름)
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY     # ai-gateway에만 둔다. api 서비스는 가상 키 사용
+  database_url: os.environ/LITELLM_DATABASE_URL # 사용량 로그 — 앱 DB와 분리된 litellm 데이터베이스

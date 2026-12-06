@@ -1,0 +1,50 @@
+# AI 게이트웨이(LiteLLM) 로컬 라이트 프로필 — compose 기본값(LITELLM_CONFIG 미지정 시)
+# 결정(2026-11-28, roadmap R1 계열 사람 결정 "D안"): 로컬은 라이트 프로필로 개발·회귀,
+# 기준 평가는 Phase 1b GPU VM에서 표준 구성(litellm.config.yaml)으로 한다.
+#
+# 표준 구성(litellm.config.yaml)과의 차이는 아래 세 곳뿐이다. 나머지(별칭·재시도·폴백·사용량 로그)는 같다.
+#   1) chat-large 가 chat-small 과 같은 로컬 모델을 직접 가리킨다(폴백에 기대지 않는다).
+#   2) chat 별칭에 num_ctx: 4096 을 명시한다(CPU 추론 전용 근거는 아래 주석).
+#   3) 시간 상한: 표준은 2026-12-01 chat-large 를 14b 로 바꾸며 chat-large·request_timeout 을 90초로
+#      늘렸다. 로컬은 60초 그대로다.
+# 서비스 코드는 이 파일을 모른다. 별칭(chat-small·chat-large·embed)만 쓴다.
+
+model_list:
+  - model_name: chat-small              # 라우터 분류(규칙으로 못 정할 때), 짧은 보조 작업
+    litellm_params:
+      model: ollama_chat/qwen2.5:3b     # ⚠ Qwen Research License(비상업). 외부 서비스 운영 전 Apache 2.0 모델로 교체
+      api_base: os.environ/OLLAMA_BASE_URL
+      keep_alive: "30m"                 # 냉 시작 방지. ollama_chat 요청 본문으로 전달됨(M6 확인)
+      num_ctx: 4096                     # [로컬 차이 2] 아래 chat-large 주석 참고
+      timeout: 20
+      stream_timeout: 20
+  - model_name: chat-large              # 코파일럿 답변 생성(워커)
+    litellm_params:
+      model: ollama_chat/qwen2.5:3b     # [로컬 차이 1] 표준 구성은 qwen2.5:14b(2026-12-01, 이전 7b). 로컬 CPU는 3b로 개발·회귀
+      api_base: os.environ/OLLAMA_BASE_URL
+      keep_alive: "30m"
+      # [로컬 차이 2] 컨텍스트 4096 고정. M6 CPU 실측(i7-1360P): 프롬프트 3151토큰 처리 87초(36 tok/s), 생성 7.1 tok/s.
+      # chat-large 타임아웃 60초 안에 들려면 프롬프트는 약 2k토큰 이하여야 하므로 4096이면 충분하다.
+      # 더 키우면 메모리만 늘고 시간 안에 끝나지 않는다. 명시해 두면 Ollama 기본값이 바뀌어도 같다.
+      # 4096을 넘는 프롬프트는 Ollama가 앞부분을 잘라내므로 워커 프롬프트는 이 안에 맞춘다(M8).
+      num_ctx: 4096
+      timeout: 60
+      stream_timeout: 60
+  - model_name: embed                   # 요구사항·증적 검색 임베딩 (1024차원)
+    litellm_params:
+      model: ollama/bge-m3              # MIT
+      api_base: os.environ/OLLAMA_BASE_URL
+      timeout: 15
+      keep_alive: "30m"                 # 없으면 Ollama 기본 5분 뒤 내려가 검색 첫 호출이 냉 시작
+    model_info:
+      mode: embedding
+
+litellm_settings:
+  num_retries: 1                        # 재시도는 게이트웨이에서만 (클라이언트 max_retries=0)
+  request_timeout: 60
+  fallbacks: [{"chat-large": ["chat-small"]}]   # 첫 토큰 전 실패에만 의미. embed는 폴백 금지(벡터 공간이 다름)
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY     # ai-gateway에만 둔다. api 서비스는 가상 키 사용
+  database_url: os.environ/LITELLM_DATABASE_URL # 사용량 로그 — 앱 DB와 분리된 litellm 데이터베이스

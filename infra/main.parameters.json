@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environmentName": { "value": "${AZURE_ENV_NAME}" },
+    "location": { "value": "${AZURE_LOCATION}" },
+    "tagTeam": { "value": "${AZURE_TAG_TEAM}" },
+    "tagWeek": { "value": "${AZURE_TAG_WEEK}" },
+    "tagOwner": { "value": "${AZURE_TAG_OWNER}" },
+    "budgetContactEmail": { "value": "${AZURE_BUDGET_CONTACT_EMAIL}" },
+    "ollamaSshPublicKey": { "value": "${AZURE_OLLAMA_SSH_PUBLIC_KEY}" },
+    "ollamaVersion": { "value": "${AZURE_OLLAMA_VERSION}" },
+    "entraTenantId": { "value": "${AZURE_ENTRA_TENANT_ID}" },
+    "entraClientId": { "value": "${AZURE_ENTRA_CLIENT_ID}" },
+    "entraTenantSubdomain": { "value": "${AZURE_ENTRA_TENANT_SUBDOMAIN}" },
+    "acsEndpoint": { "value": "${AZURE_ACS_ENDPOINT}" },
+    "mailFrom": { "value": "${AZURE_MAIL_FROM}" }
+  }
+}
