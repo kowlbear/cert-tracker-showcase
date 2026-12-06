@@ -29,38 +29,28 @@
 ## 아키텍처 (6계층 × 횡단 관심사)
 
 ```mermaid
-flowchart TB
-    subgraph L1[1 표현]
-        WEB[web<br/>React · 코파일럿 패널 SSE]
-    end
-    subgraph L2[2 애플리케이션]
-        API[api<br/>FastAPI · services/ · adapters/]
-    end
-    subgraph L3[3 오케스트레이션]
-        COP[인증 코파일럿<br/>LangGraph: router → gather → worker → critic]
-        TOOLS[도구 11종<br/>읽기 9 · 제안 2]
-    end
-    subgraph L4[4 모델]
-        GW[ai-gateway<br/>LiteLLM · 별칭 3종]
-        LLM[Ollama<br/>qwen2.5 · bge-m3]
-    end
-    subgraph L5[5 데이터]
-        DB[(PostgreSQL 16 + pgvector<br/>RLS · 감사 해시 체인)]
-        BLOB[(Blob / Azurite<br/>증적 파일)]
-    end
-    subgraph L6[6 운영]
-        OPS[OpenTelemetry · CI · Bicep + azd]
-    end
-    WEB --> API --> COP --> TOOLS --> DB
+flowchart LR
+    WEB["web<br/>React, 코파일럿 패널 SSE"] --> API["api<br/>FastAPI"]
+    API --> COP["인증 코파일럿<br/>LangGraph: router, gather, worker, critic"]
+    COP --> TOOLS["도구 11종<br/>읽기 9, 제안 2"]
+    TOOLS --> DB[("PostgreSQL 16 + pgvector<br/>RLS, 감사 해시 체인")]
     API --> DB
-    API --> BLOB
-    COP -- 별칭만 --> GW --> LLM
-    GW -. 사용량 로그 .-> DB
-    OPS -.-> API
-    X[횡단: 보안 · 비용 · 관측 · 거버넌스] -.- WEB
-    X -.- COP
-    X -.- DB
+    API --> BLOB[("Blob, Azurite<br/>증적 파일")]
+    COP -- "별칭만" --> GW["AI 게이트웨이<br/>LiteLLM, 별칭 3종"]
+    GW --> LLM["Ollama<br/>qwen2.5, bge-m3"]
+    GW -. "사용량 로그" .-> DB
+    OPS["운영<br/>OpenTelemetry, CI, Bicep + azd"] -.-> API
 ```
+
+| 계층 | 구성요소 |
+| --- | --- |
+| 1 표현 | web (React, 코파일럿 패널 SSE) |
+| 2 애플리케이션 | api (FastAPI, services/, adapters/) |
+| 3 오케스트레이션 | 인증 코파일럿(LangGraph), 도구 11종 |
+| 4 모델 | AI 게이트웨이(LiteLLM, 별칭 3종), Ollama |
+| 5 데이터 | PostgreSQL 16 + pgvector(RLS, 감사 해시 체인), Blob(증적 파일) |
+| 6 운영 | OpenTelemetry, CI, Bicep + azd |
+| 횡단 | 보안, 비용, 관측, 거버넌스 |
 
 ### 코파일럿 질문 하나의 흐름 (원본 기준)
 
