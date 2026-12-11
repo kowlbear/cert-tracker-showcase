@@ -137,6 +137,13 @@ export interface SchemeRule {
   min_level: number
   scope_exclusion: boolean
   prerequisite_scheme: string | null
+  /** 4-2·3-3 목표에 선행 4-1 목표가 필요한가(스킴 지정 여부와 무관) */
+  prerequisite_required?: boolean
+  /** 4-1 목표의 최소 성숙도(없으면 min_level) */
+  process_min_level?: number | null
+  /** 안내 값: 인증서 최대 유효 연수, 사후 심사 주기(개월) */
+  validity_years_max?: number | null
+  surveillance_months?: number | null
   note: string
 }
 

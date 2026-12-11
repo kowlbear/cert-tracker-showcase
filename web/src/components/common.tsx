@@ -68,6 +68,7 @@ export const SCHEME_LABEL: Record<string, string> = {
   ISASecure_SSA: 'ISASecure SSA',
   IECEE_CB: 'IECEE CB',
   TUV_mark: 'TÜV 마크',
+  TUVSUD_mark: 'TÜV SÜD 자체 인증',
   self_assessment: '자체 평가',
 }
 

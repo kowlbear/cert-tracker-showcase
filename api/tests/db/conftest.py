@@ -37,6 +37,7 @@ TEST_DB = os.environ.get("TEST_DATABASE", "tracker_test_db")
 DEMO = uuid.UUID("00000000-0000-0000-0000-00000000d001")
 OTHER = uuid.UUID("00000000-0000-0000-0000-00000000e001")
 PILOT = uuid.UUID("00000000-0000-0000-0000-00000000f001")
+EXAMPLE2 = uuid.UUID("00000000-0000-0000-0000-000000007001")
 M_ADMIN = "00000000-0000-0000-0000-0000000a0001"
 M_DEV = "00000000-0000-0000-0000-0000000a0002"
 
@@ -163,6 +164,21 @@ def pilot_db(test_db: str, owner_engine: Engine, app_engine: Engine) -> Iterator
     app_engine.dispose()
     _recreate_db(name, template=test_db)
     _run_psql(name, "db/pilot_seed.sql")
+    yield name
+    admin = _engine(OWNER, OWNER_PW, "postgres").execution_options(isolation_level="AUTOCOMMIT")
+    with admin.connect() as c:
+        c.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
+    admin.dispose()
+
+
+@pytest.fixture(scope="session")
+def example2_db(test_db: str, owner_engine: Engine, app_engine: Engine) -> Iterator[str]:
+    """템플릿 복제 DB에 예시 2(TÜV SÜD) 시드를 얹는다. pilot_db와 같은 방식(ADR-017)."""
+    name = f"{test_db}_example2"
+    owner_engine.dispose()
+    app_engine.dispose()
+    _recreate_db(name, template=test_db)
+    _run_psql(name, "db/example2_tuvsud_seed.sql")
     yield name
     admin = _engine(OWNER, OWNER_PW, "postgres").execution_options(isolation_level="AUTOCOMMIT")
     with admin.connect() as c:

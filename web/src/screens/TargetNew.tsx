@@ -118,6 +118,15 @@ export default function TargetNew() {
             동시에 진행할 수 있습니다.
           </p>
         )}
+        {rule && !rule.prerequisite_scheme && rule.prerequisite_required && (
+          <p className="muted">
+            4-2·3-3 목표에는 선행 4-1 목표가 필요합니다(인증 방식 무관). 두 인증은 동시에 진행할 수 있습니다.
+            {rule.process_min_level ? ` 4-1 목표의 최소 성숙도: ${rule.process_min_level}.` : ''}
+            {rule.validity_years_max && rule.surveillance_months
+              ? ` 인증서는 최대 약 ${rule.validity_years_max}년, 사후 심사는 ${rule.surveillance_months}개월마다입니다.`
+              : ''}
+          </p>
+        )}
         <Field label="목표 수준(SL·ML, 비우면 기준선 값)">
           <select value={level} onChange={(e) => setLevel(e.target.value)}>
             <option value="">기준선 값</option>

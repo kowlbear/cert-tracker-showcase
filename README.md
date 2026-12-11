@@ -21,7 +21,7 @@
 ## 기능
 
 1. **한 곳에서 관리** — 제품 → 인증 목표(4-1 ML-2, 4-2 SL-2 …) → 요구사항 자동 전개. 증적 N:M 연결, 2단계 승인(자기 승인 방지), 추가 전용 감사 로그(해시 체인), 진척·갭·SL 갭 매트릭스. 대시보드와 코파일럿이 **같은 DB 뷰**를 읽는다.
-2. **인증 스킴 규칙** — ISASecure SDLA·CSA·SSA, IECEE CB 등 스킴별 허용 표준·최소 수준·범위 제외·선행 목표를 규칙표로 검사한다([ADR-016](sdd/01_planning/03_architecture/ADR-016-scheme-rules-cra-class.md), `api/app/services/scheme_rules.py`).
+2. **인증 스킴 규칙** — ISASecure SDLA·CSA·SSA, IECEE CB, TÜV SÜD 자체 인증 등 스킴별 허용 표준·최소 수준·범위 제외·선행 목표를 규칙표로 검사한다([ADR-016](sdd/01_planning/03_architecture/ADR-016-scheme-rules-cra-class.md), [ADR-017](sdd/01_planning/03_architecture/ADR-017-tuvsud-scheme-example2.md), `api/app/services/scheme_rules.py`). TÜV SÜD 경로로 추적하는 예시 회사 데이터(예시 2)도 있다.
 3. **회사 데이터에만 근거하는 코파일럿** — LangGraph 그래프(router → gather → worker → critic)가 읽기 도구 9종으로 답하고 근거 칩을 붙인다. 쓰기는 **제안 + 사람 확인**(확인 카드)으로만 반영한다. *(엔진은 공개판에 없음)*
 4. **격리·통제를 DB에서** — 회사 격리는 PostgreSQL 행 수준 보안(RLS). 모델은 AI 게이트웨이 별칭(`chat-small`·`chat-large`·`embed`)으로만 부른다. 외부 LLM API 없이 자체 호스팅 모델(Ollama)만 쓴다. 모델에는 사람 이름 대신 `{{member:UUID}}` 토큰만 보낸다(`api/app/copilot/redact.py`).
 5. **하이브리드 검색** — PostgreSQL 전문 검색 + pgvector 임베딩([ADR-005](sdd/01_planning/03_architecture/ADR-005-hybrid-search-postgres.md)).
@@ -102,7 +102,8 @@ sequenceDiagram
 [009 워커 도구 루프](sdd/01_planning/03_architecture/ADR-009-worker-tool-loop.md) ·
 [014 표준 모델 14b](sdd/01_planning/03_architecture/ADR-014-standard-model-14b.md) ·
 [015 로컬 파일럿 설치](sdd/01_planning/03_architecture/ADR-015-local-pilot-install.md) ·
-[016 스킴 규칙·CRA 등급](sdd/01_planning/03_architecture/ADR-016-scheme-rules-cra-class.md)
+[016 스킴 규칙·CRA 등급](sdd/01_planning/03_architecture/ADR-016-scheme-rules-cra-class.md) ·
+[017 TÜV SÜD 스킴·예시 2](sdd/01_planning/03_architecture/ADR-017-tuvsud-scheme-example2.md)
 
 거버넌스 초안: [AI 영향평가서](sdd/04_verify/01_feature/cert_tracker_ai_impact.md) · [model card](sdd/04_verify/01_feature/copilot_models_model_card.md) · [통제 매핑](sdd/01_planning/09_security/control_mapping.md). 명세·검증 문서 전체는 [sdd/](sdd/README.md)에 있다.
 
@@ -154,6 +155,8 @@ docker compose exec api python -m app.cli.embed_ingest --org 00000000-0000-0000-
 | viewer@demo.example | 정열람 | 데모전자(주) · viewer |
 | admin@other.example | 타사관리자 | 타사산업(주) · admin (격리 확인용) |
 
+예시 2(TÜV SÜD 자체 인증 경로, 가상 회사·제품 NS-500)를 함께 보려면 `.env`에 `SEED_EXAMPLE2=true`를 넣고 `docker compose up -d --build migrate`를 실행한다. migrate가 리비전 0006까지 올린 뒤 예시 2를 넣는다(이미 넣은 시드는 건너뛴다). 계정은 `e2-admin@example2.example`(admin), `e2-viewer@example2.example`(viewer) 등이다. 목표 E2-SDL(4-1 ML-2) → E2-NS500-SL2(4-2 SL-2, 선행 연결), TÜV SÜD 절차 8단계 마일스톤 과업이 들어 있다.
+
 공개판에서 달라지는 점:
 
 - 코파일럿 패널은 데모 응답만 낸다(현황 요약 + 목표 근거 칩). 질문에 맞춘 답변·해설·작업 제안은 나오지 않는다.
@@ -177,7 +180,8 @@ docker compose exec api python -m app.cli.embed_ingest --org 00000000-0000-0000-
 
 - 비밀값 점검: 원본의 전체 이력과 공개판 파일을 정규식으로 검사했다. 실제 키·토큰·웹훅·비밀번호는 없다. 남은 값은 Azurite 공식 개발 키, `pw` 같은 로컬 자리표시자, `.env.example`의 `change-me` 값뿐이다.
 - 실행 확인(2026-12-06, Windows 11 + Docker Desktop, 호스트 Ollama): `docker compose up -d --build`로 서비스 7개가 모두 떴다(migrate는 정상 종료). 마이그레이션 0001~0005와 데모 시드가 적재됐다. 진척 뷰는 T-IS2000-SL2 20.8%·갭 42, T-OTHER 0.0%·갭 54, T-SDLA 38.3%·갭 29다. dev-login → 대시보드 → 코파일럿 데모 응답(스트리밍, 근거 칩 2개, 칩 클릭 이동) → 카탈로그 검색 → 요구사항 상세가 동작했다. 타사 계정의 데모 응답에는 자기 목표만 나온다(회사 격리). 임베딩 적재 뒤 검색 결과에 벡터 순위가 붙는다.
-- 확인하지 않은 것: 공개판에서 `pytest`, `npm test`, Playwright 인수 테스트, 증적 업로드·승인 흐름, 메일 초대.
+- 예시 2 반영 확인(2026-12-11, 원본 PR 병합분을 옮김): 임시 PostgreSQL 16 컨테이너에서 `pytest` 관련 테스트 54건 통과(스킴 규칙, 예시 2 시드, 파일럿 시드, 진척, 회사 격리). 예시 2를 넣은 뒤에도 데모 수치는 그대로다. web은 `npm run lint`, `npm test` 232건, `npm run build` 통과. `docker compose`로 예시 2를 올려 보는 화면 확인은 하지 않았다.
+- 확인하지 않은 것: 공개판 전체 `pytest`, Playwright 인수 테스트, 증적 업로드·승인 흐름, 메일 초대.
 
 ## 알려진 제약
 

@@ -240,6 +240,33 @@ describe('인증 목표 만들기', () => {
       prerequisite: 'T-41',
     })
   })
+
+  it('TÜV SÜD 자체 인증을 고르면 선행 4-1 필수와 안내 값을 보여 준다(ADR-017)', async () => {
+    const user = userEvent.setup()
+    mockApi({
+      ...base('admin'),
+      'GET /api/v1/products': { body: { items: [] } },
+      'GET /api/v1/profiles': { body: { items: [] } },
+      'GET /api/v1/targets': { body: { items: [] } },
+      'GET /api/v1/scheme-rules': { body: { version: 'v', checked_on: '2026-12-11', sources: [], rules: {
+        IECEE_CB: { standards: null, min_level: 1, scope_exclusion: true, prerequisite_scheme: null, note: 'CB 규칙' },
+        ISASecure_CSA: { standards: ['IEC62443-4-2'], min_level: 1, scope_exclusion: false, prerequisite_scheme: 'ISASecure_SDLA', prerequisite_required: true, note: 'CSA 규칙' },
+        TUVSUD_mark: { standards: ['IEC62443-4-1', 'IEC62443-4-2', 'IEC62443-3-3'], min_level: 1, scope_exclusion: false, prerequisite_scheme: null, prerequisite_required: true, process_min_level: 2, validity_years_max: 3, surveillance_months: 12, note: 'TÜV SÜD 규칙' },
+      } } },
+    })
+    renderApp('/targets/new')
+    expect(await screen.findByText(/CB 규칙/)).toBeInTheDocument()
+    expect(screen.queryByText(/선행 4-1 목표가 필요합니다/)).not.toBeInTheDocument()
+    await user.selectOptions(screen.getByLabelText('인증 방식'), 'TUVSUD_mark')
+    const note = await screen.findByText(/선행 4-1 목표가 필요합니다\(인증 방식 무관\)/)
+    expect(note).toHaveTextContent('4-1 목표의 최소 성숙도: 2.')
+    expect(note).toHaveTextContent('인증서는 최대 약 3년, 사후 심사는 12개월마다입니다.')
+    expect(screen.getByText(/범위 축소 제외 불가/)).toBeInTheDocument()
+    // 선행 스킴을 지정하는 규칙(CSA)은 기존 안내만 보이고 이 문단은 나오지 않는다
+    await user.selectOptions(screen.getByLabelText('인증 방식'), 'ISASecure_CSA')
+    expect(await screen.findByText(/선행 목표에 필요한 인증 방식: ISASecure SDLA/)).toBeInTheDocument()
+    expect(screen.queryByText(/선행 4-1 목표가 필요합니다/)).not.toBeInTheDocument()
+  })
 })
 
 describe('운영자 화면', () => {

@@ -68,7 +68,8 @@ def test_rule_table_covers_every_scheme_literal() -> None:
 @pytest.mark.parametrize(
     ("scheme", "standard", "level", "ok"),
     [
-        ("ISASecure_SDLA", "IEC62443-4-1", 2, False),  # SDLA는 ML-3 이상
+        ("ISASecure_SDLA", "IEC62443-4-1", 1, False),  # SDLA는 ML-2 이상(SDLA 3.0.1, ADR-017)
+        ("ISASecure_SDLA", "IEC62443-4-1", 2, True),
         ("ISASecure_SDLA", "IEC62443-4-1", 3, True),
         ("ISASecure_SDLA", "IEC62443-4-2", 3, False),  # SDLA는 4-1 전용
         ("ISASecure_CSA", "IEC62443-4-2", 2, True),
@@ -76,6 +77,11 @@ def test_rule_table_covers_every_scheme_literal() -> None:
         ("IECEE_CB", "IEC62443-4-1", 2, True),
         ("IECEE_CB", "IEC62443-4-2", 1, True),
         ("self_assessment", "IEC62443-4-1", 1, True),
+        ("TUVSUD_mark", "IEC62443-4-1", 1, False),  # TÜV SÜD 4-1은 ML-2 이상(PPP 15002C)
+        ("TUVSUD_mark", "IEC62443-4-1", 2, True),
+        ("TUVSUD_mark", "IEC62443-4-2", 1, True),  # 4-2 SL 하한은 일반 값 1
+        ("TUVSUD_mark", "IEC62443-4-2", 2, True),
+        ("TUVSUD_mark", "IEC62443-2-4", 2, False),  # 앱이 다루지 않는 표준
     ],
 )
 def test_check_target_combinations(scheme: str, standard: str, level: int, ok: bool) -> None:
@@ -88,7 +94,7 @@ def test_check_target_combinations(scheme: str, standard: str, level: int, ok: b
 
 
 def test_check_exclusion_scope_only_where_allowed() -> None:
-    for scheme in ("ISASecure_SDLA", "ISASecure_CSA", "ISASecure_SSA"):
+    for scheme in ("ISASecure_SDLA", "ISASecure_CSA", "ISASecure_SSA", "TUVSUD_mark"):
         check_exclusion(scheme, "not_applicable")
         with pytest.raises(ApiError) as e:
             check_exclusion(scheme, "scope")
@@ -107,8 +113,8 @@ def test_target_with_wrong_scheme_level_is_rejected_and_stores_nothing(
     admin = login("security@demo.example")
     pid41 = _baseline_id(api, admin, "IEC62443-4-1")  # 기준선 ML-2
     bad = [
-        {"code": "T-SDLA-ML2", "profile_id": pid41, "scheme": "ISASecure_SDLA"},  # 기준선 값 2
-        {"code": "T-SDLA-ML2b", "profile_id": pid41, "scheme": "ISASecure_SDLA", "target_level": 2},
+        {"code": "T-SDLA-ML1", "profile_id": pid41, "scheme": "ISASecure_SDLA", "target_level": 1},
+        {"code": "T-TUV-ML1", "profile_id": pid41, "scheme": "TUVSUD_mark", "target_level": 1},
         {"code": "T-CSA-41", "profile_id": pid41, "scheme": "ISASecure_CSA", "target_level": 2},
     ]
     for body in bad:
@@ -118,7 +124,7 @@ def test_target_with_wrong_scheme_level_is_rejected_and_stores_nothing(
     set_org(app, DEMO)
     n = app.execute(
         text(
-            "SELECT count(*) FROM certification_target WHERE code IN ('T-SDLA-ML2','T-SDLA-ML2b','T-CSA-41')"
+            "SELECT count(*) FROM certification_target WHERE code IN ('T-SDLA-ML1','T-TUV-ML1','T-CSA-41')"
         )
     ).scalar()
     assert n == 0
@@ -293,8 +299,31 @@ def test_prerequisite_rules_without_db() -> None:
         with pytest.raises(ApiError) as e:
             check_prerequisite(scheme, standard, pre)
         assert e.value.code == code
-    issues = target_issues("ISASecure_SDLA", "IEC62443-4-1", 2, None)
+    issues = target_issues("ISASecure_SDLA", "IEC62443-4-1", 1, None)
     assert [i["code"] for i in issues] == ["scheme_mismatch"]
+
+
+def test_tuvsud_prerequisite_rules_without_db() -> None:
+    """TÜV SÜD 자체 인증: 4-2·3-3에는 선행 4-1 목표가 필요하고, 선행 목표의 스킴은 묻지 않는다(ADR-017)."""
+    cb41 = Prereq("B", "IECEE_CB", "IEC62443-4-1")
+    tuv41 = Prereq("T", "TUVSUD_mark", "IEC62443-4-1")
+    p42 = Prereq("C", "TUVSUD_mark", "IEC62443-4-2")
+    check_prerequisite("TUVSUD_mark", "IEC62443-4-1", None)  # 4-1 목표 자체는 선행 목표가 없다
+    check_prerequisite("TUVSUD_mark", "IEC62443-4-2", tuv41)
+    check_prerequisite("TUVSUD_mark", "IEC62443-4-2", cb41)  # 다른 스킴의 4-1 목표도 된다
+    cases = [
+        ("TUVSUD_mark", "IEC62443-4-2", None, "prerequisite_required"),
+        ("TUVSUD_mark", "IEC62443-3-3", None, "prerequisite_required"),
+        ("TUVSUD_mark", "IEC62443-4-2", p42, "prerequisite_invalid"),
+    ]
+    for scheme, standard, pre, code in cases:
+        with pytest.raises(ApiError) as e:
+            check_prerequisite(scheme, standard, pre)
+        assert e.value.code == code
+    assert target_issues("TUVSUD_mark", "IEC62443-4-2", 2, tuv41) == []
+    issues = target_issues("TUVSUD_mark", "IEC62443-4-1", 1, None)
+    assert [i["code"] for i in issues] == ["scheme_mismatch"]
+    assert "최소 2" in issues[0]["message"]
 
 
 @pytest.mark.ac("AC-TRK-02-4")
@@ -334,6 +363,33 @@ def test_isasecure_csa_needs_sdla_prerequisite(
     assert payload["rules_version"] == RULES_VERSION
 
 
+def test_tuvsud_product_target_needs_4_1_prerequisite(
+    api: TestClient, login: Login, app: Connection
+) -> None:
+    """TÜV SÜD 자체 인증 4-2 목표: 선행 4-1 목표가 필요하고 스킴은 묻지 않는다(ADR-017)."""
+    admin = login("security@demo.example")
+    pid41 = _baseline_id(api, admin, "IEC62443-4-1")
+    pid42 = _baseline_id(api, admin, "IEC62443-4-2")
+    base = {"code": "T-TUV-SL2", "product": "IS-2000", "profile_id": pid42, "scheme": "TUVSUD_mark"}
+    res = api.post("/api/v1/targets", headers=admin, json=base)
+    assert res.status_code == 422 and res.json()["code"] == "prerequisite_required"
+    set_org(app, DEMO)
+    n = app.execute(text("SELECT count(*) FROM certification_target WHERE code='T-TUV-SL2'"))
+    assert n.scalar() == 0
+    # 시드의 T-SDLA(IECEE CB, ML-2)도 선행 목표가 될 수 있다
+    res = api.post("/api/v1/targets", headers=admin, json={**base, "prerequisite": "T-SDLA"})
+    assert res.status_code == 201, res.text
+    assert res.json()["rule_issues"] == []
+    tuv41 = {"code": "T-TUV-ML2", "profile_id": pid41, "scheme": "TUVSUD_mark", "target_level": 2}
+    res = api.post("/api/v1/targets", headers=admin, json=tuv41)
+    assert res.status_code == 201 and res.json()["target_level"] == 2
+    res = api.patch("/api/v1/targets/T-TUV-SL2", headers=admin, json={"prerequisite": None})
+    assert res.status_code == 422 and res.json()["code"] == "prerequisite_required"
+    # 거부된 수정은 아무것도 바꾸지 않는다(선행 연결 유지)
+    t = api.get("/api/v1/targets/T-TUV-SL2", headers=admin).json()
+    assert t["prerequisite_target_code"] == "T-SDLA"
+
+
 def test_seed_prerequisite_and_patch_link(api: TestClient, login: Login, app: Connection) -> None:
     admin = login("security@demo.example")
     t = api.get("/api/v1/targets/T-IS2000-SL2", headers=admin).json()
@@ -364,10 +420,11 @@ def test_rule_change_flags_existing_target_without_blocking(
 ) -> None:
     """규칙 변경 전에 만든 목표가 지금 규칙에 맞지 않으면 거부하지 않고 rule_issues로 알린다."""
     set_org(app, DEMO)
-    app.execute(text("UPDATE certification_target SET scheme='ISASecure_SDLA' WHERE code='T-SDLA'"))
+    # 4-1 목표를 4-2 전용 스킴(CSA)으로 바꿔 규칙 불일치를 만든다(SDLA ML-2는 ADR-017부터 규칙에 맞음)
+    app.execute(text("UPDATE certification_target SET scheme='ISASecure_CSA' WHERE code='T-SDLA'"))
     admin = login("security@demo.example")
     t = api.get("/api/v1/targets/T-SDLA", headers=admin).json()
-    assert [i["code"] for i in t["rule_issues"]] == ["scheme_mismatch"]
+    assert [i["code"] for i in t["rule_issues"]] == ["scheme_mismatch", "prerequisite_required"]
     # 다른 필드 수정은 막지 않는다
     res = api.patch("/api/v1/targets/T-SDLA", headers=admin, json={"cert_body": "미정(재확인)"})
     assert res.status_code == 200, res.text
@@ -384,6 +441,14 @@ def test_scheme_rules_endpoint(api: TestClient, login: Login) -> None:
     assert body["version"] == RULES_VERSION and body["checked_on"] and body["sources"]
     assert body["rules"]["ISASecure_CSA"]["prerequisite_scheme"] == "ISASecure_SDLA"
     assert body["rules"]["IECEE_CB"]["scope_exclusion"] is True
+    tuv = body["rules"]["TUVSUD_mark"]
+    assert (tuv["process_min_level"], tuv["prerequisite_required"], tuv["scope_exclusion"]) == (
+        2,
+        True,
+        False,
+    )
+    assert (tuv["validity_years_max"], tuv["surveillance_months"]) == (3, 12)
+    assert body["rules"]["ISASecure_SDLA"]["min_level"] == 2
     assert set(body["rules"]) == set(SCHEME_RULES)
 
 

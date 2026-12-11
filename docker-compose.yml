@@ -38,6 +38,7 @@ services:
       PGDATABASE: tracker
       DB_SQL_DIR: /kit/db           # 첫 리비전이 읽는 schema.sql·schema_search.sql 위치
       SEED_PILOT: ${SEED_PILOT:-false}   # true면 파일럿 목업(산업용 L2 스위치)도 적재
+      SEED_EXAMPLE2: ${SEED_EXAMPLE2:-false}   # true면 예시 2(TÜV SÜD 자체 인증 경로, 가상)도 적재
     command: ["sh", "-c", "alembic upgrade head && sh /kit/db/seed.sh all"]
     restart: "no"
 

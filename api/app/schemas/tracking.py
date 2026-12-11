@@ -12,7 +12,13 @@ from pydantic import BaseModel, ConfigDict, Field
 ProductType = Literal["digital_product", "packaging", "process"]
 ComponentType = Literal["SAR", "EDR", "HDR", "NDR"]
 Scheme = Literal[
-    "ISASecure_SDLA", "ISASecure_CSA", "ISASecure_SSA", "IECEE_CB", "TUV_mark", "self_assessment"
+    "ISASecure_SDLA",
+    "ISASecure_CSA",
+    "ISASecure_SSA",
+    "IECEE_CB",
+    "TUV_mark",
+    "TUVSUD_mark",
+    "self_assessment",
 ]
 TargetStatus = Literal["preparing", "in_audit", "certified", "expired"]
 # 유럽 사이버복원력법(CRA) 제품 분류: 기본, 중요 제품 1등급·2등급, 핵심 제품 (ADR-016)
